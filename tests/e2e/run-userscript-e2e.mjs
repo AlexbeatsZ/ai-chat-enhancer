@@ -185,6 +185,14 @@ await test('formula selection and copy controls preserve full aligned/mhchem TeX
   await formula.hover();
   await formula.getByRole('button', { name: '复制公式 TeX' }).click();
   eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'button copies original body');
+  const box = await formula.boundingBox();
+  await page.mouse.move(box.x + 4, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForFunction(() => document.querySelector('alr-math[data-alr-selected]'));
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+c');
+  eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `$$${copyTex}$$`, 'actual mouse selection copy');
   await formula.evaluate(host => {
     const range = document.createRange(); range.selectNode(host);
     const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);

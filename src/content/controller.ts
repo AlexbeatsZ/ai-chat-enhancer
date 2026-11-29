@@ -323,6 +323,7 @@ export class Controller {
     // Invisible copy of the source so that selecting and copying text yields LaTeX.
     const copy = document.createElement('span');
     copy.className = 'alr-copy';
+    copy.setAttribute('aria-hidden', 'true');
     copy.textContent = display ? `$$${tex}$$` : `$${tex}$`;
     el.appendChild(copy);
     el.appendChild(mathCopyButton(tex));

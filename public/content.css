@@ -78,11 +78,12 @@ alr-math[data-alr-display='block'] mjx-container[jax='SVG'] {
 /* Invisible but selectable: copying a selection that spans formulas yields their LaTeX. */
 alr-math .alr-copy {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
   overflow: hidden;
-  clip-path: inset(50%);
-  white-space: pre;
+  opacity: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  user-select: text;
 }
 
 alr-math[data-alr-copied],

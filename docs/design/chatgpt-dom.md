@@ -80,6 +80,8 @@
 `data-latex` 子表达式，不携带分隔符。拖选则仍沿用 `selectionFragment` 的带分隔符输出。
 `selectionchange` 只为选区相交的完整 `alr-math` 添加 `data-alr-selected`，用宿主轮廓和淡色背景
 补足 SVG 无原生文本选中矩形的反馈；选区移开立即去除，不改变浏览器选区。按钮不进入复制输出。
+原先裁成 1px 的辅助源码改为宿主内透明可选层（不参与布局，aria-hidden），让鼠标在 SVG
+公式上真实拖选也产生原生选区；复制仍取宿主完整源码，不取局部透明文字。
 与 ChatGPT Copy Fix 集成时，其消息/表格按钮必须识别 `alr-math[data-alr-tex]` 并排除
 `data-alr-hidden` 原节点，否则会读取部分 MathJax 子表达式或复制重复层。
 源码/模拟浏览器验证与脚本发布/日用安装是独立状态；本批等待 Shale 总协调统一发布与安装。
