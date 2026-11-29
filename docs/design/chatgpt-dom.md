@@ -75,6 +75,14 @@
   （e2e 测试对比关闭后 DOM 与原始 DOM 完全一致）。
 
 ### 复制（`src/content/copy.ts`）
+
+2026-11-29：渲染宿主新增“复制公式”按钮，读取创建宿主时的完整原始 TeX，不读 SVG 的
+`data-latex` 子表达式，不携带分隔符。拖选则仍沿用 `selectionFragment` 的带分隔符输出。
+`selectionchange` 只为选区相交的完整 `alr-math` 添加 `data-alr-selected`，用宿主轮廓和淡色背景
+补足 SVG 无原生文本选中矩形的反馈；选区移开立即去除，不改变浏览器选区。按钮不进入复制输出。
+与 ChatGPT Copy Fix 集成时，其消息/表格按钮必须识别 `alr-math[data-alr-tex]` 并排除
+`data-alr-hidden` 原节点，否则会读取部分 MathJax 子表达式或复制重复层。
+源码/模拟浏览器验证与脚本发布/日用安装是独立状态；本批等待 Shale 总协调统一发布与安装。
 - ChatGPT 的复制逻辑（与 KaTeX copy-tex 相同思路）会克隆选区 DOM 并把每个 `.katex` 换成其 TeX，**不看 CSS**。
   我们隐藏的原 KaTeX 仍在 DOM 中，加上我们节点里的不可见 `$…$` 辅助文字，导致同一公式被复制 2～3 次（用户在真实页面发现）。
 - 处理：`window` 捕获阶段的 `copy` 监听（早于页面处理器）。选区触及任何 `<alr-math>` 时自行生成 text/plain 与 text/html：

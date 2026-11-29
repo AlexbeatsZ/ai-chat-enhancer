@@ -19,6 +19,7 @@ import {
 } from '../dom/rawText';
 import { BatchedObserver } from './observer';
 import { handleCopy } from './copy';
+import { mathCopyButton, updateMathSelection } from './mathControls';
 import { LazyQueue } from './lazy';
 
 type Engine = TexEngine<HTMLElement>;
@@ -61,6 +62,7 @@ export class Controller {
     document.addEventListener('click', (e) => this.onClick(e), true);
     // Capture phase on window: runs before the page's own TeX-copy handler (see copy.ts).
     window.addEventListener('copy', (e) => this.active && handleCopy(e), true);
+    document.addEventListener('selectionchange', () => { if (this.active) updateMathSelection(); });
     if (this.on(settings)) this.enable();
   }
 
@@ -323,6 +325,7 @@ export class Controller {
     copy.className = 'alr-copy';
     copy.textContent = display ? `$$${tex}$$` : `$${tex}$`;
     el.appendChild(copy);
+    el.appendChild(mathCopyButton(tex));
     return el;
   }
 

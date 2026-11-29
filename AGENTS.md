@@ -7,6 +7,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 弹出界面含开关、模式、重新渲染、状态与错误、字号、自定义宏。
 
 ## Current State
+- 2026-11-29 公式复制/选中修复源码已完成：宿主按钮复制原始 TeX，选区相交显示宿主反馈；类型、258 单元、arm64 Chrome 油猴模拟页 9/9 通过（真实 Command+C/按钮、Copy Fix 协作）。尚未升版本/发布/更新日用脚本，等待 Shale 编辑器六方向总协调统一执行。Mac Shale 当前仍安装 0.2.1，0.3.0 更新处于 approval-required；不得说已部署。详见本月日志。
 - 版本 0.3.0（多站点，2026-11-07 已发布 https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/releases/tag/v0.3.0 ，CI/Release 通过），分支 main，远端公开仓库 https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer 。
   CI（`.github/workflows/ci.yml`）每次推送 main 跑 typecheck/单元/扩展与脚本构建/e2e；`release.yml` 在 `v*` 标签上校验版本并发布扩展 zip、`.user.js` 和 `.meta.js`。
 - 已实现：KaTeX 失败/偏好命令升级、完整模式、原文公式原位渲染（含题目卡片 label）、```latex 代码块预览失败恢复、

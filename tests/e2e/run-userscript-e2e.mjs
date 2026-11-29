@@ -15,7 +15,7 @@ import * as S from '../fixtures/sites-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const headed = process.argv.includes('--headed');
-const outDir = path.join(root, 'test-results');
+const outDir = process.env.ALR_TEST_OUTPUT_DIR || path.join(root, 'test-results');
 fs.mkdirSync(outDir, { recursive: true });
 const script = fs.readFileSync(path.join(root, 'dist-userscript/chatgpt-advanced-latex-renderer.user.js'), 'utf8');
 const version = /@version\s+(\S+)/.exec(script)[1];
@@ -33,6 +33,8 @@ const turns = [
     F.codeBlock('s = "$x^2$"'),
   ]),
 ];
+const copyTex = String.raw`\begin{aligned}\Delta G=t_-\big[&\mu_{\ce{H+},1}+\mu_{\ce{Cl-},1}\\&-\mu_{\ce{H+},2}-\mu_{\ce{Cl-},2}\big]\end{aligned}`;
+turns.push(F.assistantTurn(1, [F.blockMath(copyTex)]));
 const pageHtml = F.page(turns);
 
 // GM_* shim: values persisted in the page's localStorage so reloads keep settings and font cache.
@@ -174,6 +176,33 @@ await test('font cache: a reload renders with no network', async () => {
   eq(r.fetches, [], 'font requests after reload');
   assert(r.alrTex.includes('\\ce{A <=> B}'), 'rendered from cache');
   eq(r.missingGlyphs, 0, 'missing glyphs');
+});
+
+await test('formula selection and copy controls preserve full aligned/mhchem TeX', async () => {
+  const page = await open(); await settle(page);
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const formula = page.locator('alr-math').filter({ has: page.locator('.alr-copy', { hasText: '\\Delta G=' }) });
+  await formula.hover();
+  await formula.getByRole('button', { name: '复制公式 TeX' }).click();
+  eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'button copies original body');
+  await formula.evaluate(host => {
+    const range = document.createRange(); range.selectNode(host);
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+  });
+  await page.waitForFunction(() => document.querySelector('alr-math[data-alr-selected]'));
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+c');
+  eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `$$${copyTex}$$`, 'actual selection copy');
+  await page.screenshot({ path: path.join(outDir, 'formula-selection-copy.png'), fullPage: true });
+  if (process.env.ALR_COPY_FIX_SCRIPT) {
+    await page.addScriptTag({ content: fs.readFileSync(process.env.ALR_COPY_FIX_SCRIPT, 'utf8') });
+    // Copy Fix's reply path and the renderer's selection path have different owners.
+    await page.evaluate(() => {
+      const turn = document.querySelector('alr-math[data-alr-selected]').closest('[data-content-search-unit-key]');
+      const button = document.createElement('button'); button.dataset.testid = 'copy-turn-action-button'; turn.append(button);
+    });
+    await page.locator('[data-testid="copy-turn-action-button"]').click();
+    eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `$$${copyTex}$$`, 'Copy Fix reply path with renderer');
+  }
 });
 
 await test('jsDelivr down -> GitHub raw fallback', async () => {

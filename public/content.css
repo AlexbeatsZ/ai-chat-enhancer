@@ -16,9 +16,33 @@ alr-math[data-alr-src='codeblock'] alr-text.alr-line {
 }
 
 alr-math {
+  position: relative;
   color: inherit;
   line-height: normal;
 }
+
+alr-math[data-alr-selected], alr-math:focus-within {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+  background-color: color-mix(in srgb, Highlight 18%, transparent);
+}
+
+.alr-copy-button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  font: 12px/1.5 system-ui, sans-serif;
+  color: CanvasText;
+  background: Canvas;
+  border: 1px solid GrayText;
+  border-radius: 4px;
+  padding: 2px 6px;
+  opacity: 0;
+  cursor: pointer;
+}
+alr-math:hover > .alr-copy-button, alr-math:focus-within > .alr-copy-button { opacity: 1; }
+@media (hover: none) { .alr-copy-button { opacity: 1; } }
 
 alr-math[data-alr-display='inline'] {
   display: inline-block;
