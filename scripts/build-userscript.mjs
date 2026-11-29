@@ -6,13 +6,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { matchPatterns } from '../src/sites/sites.ts';
+import { matchPatterns, SITES } from '../src/sites/sites.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.json'), 'utf8'));
 const REPO = 'AlexbeatsZ/chatgpt-advanced-latex-renderer';
 const NAME = 'chatgpt-advanced-latex-renderer';
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 2 || args[0] !== '--site' || args[1] !== 'chatgpt')) {
+  throw new Error('Usage: node scripts/build-userscript.mjs [--site chatgpt]');
+}
+const chatgptOnly = args[1] === 'chatgpt';
+const assetName = NAME + (chatgptOnly ? '.chatgpt' : '');
 const outDir = path.join(root, 'dist-userscript');
 const latest = `https://github.com/${REPO}/releases/latest/download`;
 
@@ -20,10 +26,11 @@ if (pkg.version !== manifest.version) throw new Error(`package.json ${pkg.versio
 
 execSync('node scripts/gen-userscript-fonts.mjs', { cwd: root, stdio: 'inherit' });
 
-const matches = matchPatterns();
-if (JSON.stringify(matches) !== JSON.stringify(manifest.content_scripts[0].matches)) {
+const allMatches = matchPatterns();
+if (JSON.stringify(allMatches) !== JSON.stringify(manifest.content_scripts[0].matches)) {
   throw new Error('public/manifest.json matches differ from src/sites/sites.ts (update the manifest)');
 }
+const matches = chatgptOnly ? matchPatterns(SITES.filter(site => site.id === 'chatgpt')) : allMatches;
 
 const header = `// ==UserScript==
 // @name         ChatGPT Advanced LaTeX Renderer
@@ -36,8 +43,8 @@ const header = `// ==UserScript==
 // @license      MIT
 // @homepageURL  https://github.com/${REPO}
 // @supportURL   https://github.com/${REPO}/issues
-// @downloadURL  ${latest}/${NAME}.user.js
-// @updateURL    ${latest}/${NAME}.meta.js
+// @downloadURL  ${latest}/${assetName}.user.js
+// @updateURL    ${latest}/${assetName}.meta.js
 ${matches.map((m) => `// @match        ${m}`).join('\n')}
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -64,18 +71,18 @@ await build({
   },
   build: {
     outDir,
-    emptyOutDir: true,
+    emptyOutDir: !chatgptOnly,
     target: 'es2022',
     minify: false, // readable for review; userscript managers cache the parsed script
-    lib: { entry: path.join(root, 'src/userscript/main.ts'), formats: ['iife'], name: 'ALRUserscript', fileName: () => `${NAME}.user.js` },
+    lib: { entry: path.join(root, 'src/userscript/main.ts'), formats: ['iife'], name: 'ALRUserscript', fileName: () => `${assetName}.user.js` },
     rollupOptions: { output: { banner: header } },
   },
 });
 
-const file = path.join(outDir, `${NAME}.user.js`);
+const file = path.join(outDir, `${assetName}.user.js`);
 const code = fs.readFileSync(file, 'utf8');
 if (!code.startsWith('// ==UserScript==')) throw new Error('header is not at the top of the userscript');
 if (/\bnew Function\(|\beval\(/.test(code)) throw new Error('userscript contains eval/new Function');
 if (/chrome\.(runtime|storage|tabs)/.test(code)) throw new Error('userscript references chrome.* extension APIs');
-fs.writeFileSync(path.join(outDir, `${NAME}.meta.js`), header);
+fs.writeFileSync(path.join(outDir, `${assetName}.meta.js`), header);
 console.log(`built ${path.relative(root, file)} (${(code.length / 1024 / 1024).toFixed(2)} MiB)`);

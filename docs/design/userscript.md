@@ -3,6 +3,15 @@
 > 修改 `src/userscript/*`、`scripts/gen-userscript-fonts.mjs`、`scripts/build-userscript.mjs` 前先读本文。
 
 ## 与扩展共用什么
+
+2026-11-29：同一构建器可用 `node scripts/build-userscript.mjs --site chatgpt` 生成
+`dist-userscript/chatgpt-advanced-latex-renderer.chatgpt.user.js` 与 `.chatgpt.meta.js`。
+只有 metadata 的 `@match` 限为原 ChatGPT 两个网址，更新/下载 URL 固定为带 `.chatgpt` 的 Release
+资产；name/namespace、grants/connect/run-at/noframes 与默认构建相同。运行时代码逐字一致，
+没有第二套源码、功能分支或撤销默认多站功能。先构建默认产物，再生成窄范围产物，后者不清空前者。
+`node tests/build-userscript-profiles.mjs` 构建双方并检查实际 metadata、身份、权限、稳定 URL、
+运行时相同且默认产物未变。Shale 安装 0.2.1 的待审 0.3.0 因网址范围扩展，不能以本轮复制
+修复自动批准；统一更新时改用此窄资产，保留现有脚本身份与 GM 值。
 - 完全共用：`src/content/controller.ts`（扫描、渲染、原位替换、懒渲染）、`src/dom/*`、`src/tex/*`、`src/render/engine.ts`、
   设置面板 `src/ui/panel.ts`。
 - 平台差异只有三处：
