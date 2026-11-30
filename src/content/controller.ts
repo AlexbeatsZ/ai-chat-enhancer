@@ -327,7 +327,7 @@ export class Controller {
     copy.setAttribute('aria-hidden', 'true');
     copy.textContent = display ? `$$${tex}$$` : `$${tex}$`;
     el.appendChild(copy);
-    el.appendChild(mathCopyButton(tex));
+    if (display) el.appendChild(mathCopyButton(tex));
     return el;
   }
 

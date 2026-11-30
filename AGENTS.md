@@ -7,6 +7,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 弹出界面含开关、模式、重新渲染、状态与错误、字号、自定义宏。
 
 ## Current State
+- 2026-11-29 v0.3.4准备：用户明确复制按钮仅展示公式，行内不创建。0.3.3已正式发布并经Mac Shale更新器抓取，原生包隔离guest在默认拒绝clipboard权限时按钮/Alt点击完整TeX通过；034继续独立仓库/metadata交付。
 - 2026-11-29 v0.3.3准备：修复网页clipboard权限被拒绝时按钮/Alt点击失败，复用浏览器原生copy回退，不新增GM授权、不更改Shale宿主权限。262单元和10油猴浏览器通过（含真实Permissions-Policy拒绝与双方脚本集成）；待正式Release与更新器抓取，不宣称已安装。此前0.3.2仅显示按钮未验真实剪贴板，不能算复制成功。
 - 2026-11-29 v0.3.2已正式发布：258单元、20扩展和9油猴、双profile同源码检查通过。Mac日用Shale0.1.114已通过原生设置安装ChatGPT窄资产，ID/GM/enabled/autoUpdate及原matches/grants/connect均保持，真实ChatGPT已出现复制按钮。0.3.1发布CI拦截题目点击遮挡，无Release资产，标签保留不改写；032行内按钮位于公式上方。
 - 默认多站资产/ChatGPT窄资产均由同一构建器生成并发布；仅metadata matches和固定更新资产URL不同，payload相同。不可替用户批准旧030扩站candidate。

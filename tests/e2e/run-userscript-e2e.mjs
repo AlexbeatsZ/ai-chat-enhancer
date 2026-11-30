@@ -160,6 +160,10 @@ await test('renders like the extension: \\ce, physics, raw $...$, ```latex previ
   await settle(page);
   const r = await inspect(page);
   eq(r.runtime, 'userscript', 'runtime marker');
+  eq(await page.locator('alr-math[data-alr-display="inline"] .alr-copy-button').count(), 0, 'inline math has no copy button');
+  const displayCount = await page.locator('alr-math[data-alr-display="block"]').count();
+  assert(displayCount > 0, 'display fixtures exist');
+  eq(await page.locator('alr-math[data-alr-display="block"] > .alr-copy-button').count(), displayCount, 'only display formulas own copy buttons');
   for (const t of ['\\ce{Fe^{3+} + e- -> Fe^{2+}}', '\\ce{A <=> B}', '\\bra{\\psi}\\ket{\\phi}=\\braket{\\psi|\\phi}', 'E=h\\nu']) assert(r.alrTex.includes(t), `missing ${t}: ${JSON.stringify(r.alrTex)}`);
   eq(r.codeblockLines, 2, '```latex preview lines');
   eq(r.visibleRed, 0, 'visible red KaTeX');
