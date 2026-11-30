@@ -40,3 +40,9 @@ Release 工作流运行上述 profile 构建检查，并同时上传默认与 Ch
 - 首次遇到不在基础字体中的字形时需要联网；jsDelivr 与 GitHub 在国内都可能不稳定（有两级回退与本地缓存）。
 - `@downloadURL/@updateURL` 指向 GitHub Releases 的 latest；更新检查依赖能访问 GitHub。
 - 测试：`tests/e2e/run-userscript-e2e.mjs` 用 GM_* 垫片代替真实 Tampermonkey；真实 Tampermonkey 下的行为需手动确认。
+
+## 网页剪贴板被拒绝（2026-11-29）
+
+按钮与Alt点击共用content/clipboard.ts：先写navigator.clipboard，拒绝或缺失时转用户激活下的临时textarea与原生copy命令。临时清空DOM选区防止公式copy监听替换当前内容，完成后恢复原焦点、输入选区与DOM选区，清除textarea。失败不显示成功，不增加GM grants，也不要求宿主放宽网页权限。
+
+旧测试先grant clipboard-write，漏掉Shale WebViewer默认拒绝权限的真实路径；新测试用Permissions-Policy明确拒绝该API，实际读回OS剪贴板，并同时加载Copy Fix。脚本继续只在匹配网页执行，通过独立仓库Release和metadata更新URL交付，绝不打包进Shale Markdown渲染器。复用其他项目实现前重新审查本仓库docs/design，不直接复制权限或选区策略。

@@ -20,6 +20,7 @@ import {
 import { BatchedObserver } from './observer';
 import { handleCopy } from './copy';
 import { mathCopyButton, updateMathSelection } from './mathControls';
+import { copyMathTex } from './clipboard';
 import { LazyQueue } from './lazy';
 
 type Engine = TexEngine<HTMLElement>;
@@ -457,7 +458,7 @@ export class Controller {
     if (!tex) return;
     e.preventDefault();
     e.stopPropagation();
-    navigator.clipboard.writeText(tex).then(
+    copyMathTex(tex).then(
       () => flash(ours ?? native!),
       () => undefined,
     );

@@ -1,3 +1,5 @@
+import { copyMathTex } from './clipboard';
+
 /** Formula controls consume the original TeX on the owning host, never SVG text. */
 export function mathCopyButton(tex: string): HTMLButtonElement {
   const button = document.createElement('button');
@@ -8,7 +10,7 @@ export function mathCopyButton(tex: string): HTMLButtonElement {
   button.addEventListener('mousedown', event => { event.preventDefault(); event.stopPropagation(); });
   button.addEventListener('click', event => {
     event.preventDefault(); event.stopPropagation();
-    void navigator.clipboard.writeText(tex).then(() => {
+    void copyMathTex(tex).then(() => {
       button.textContent = '已复制';
     }, () => { button.textContent = '复制失败，请重试'; });
   });

@@ -59,6 +59,7 @@ const shim = `
 const results = [];
 let ctx;
 let fontMode = 'ok'; // ok | jsdelivr-down | tampered
+let denyClipboardWrite = false;
 const external = [];
 
 function assert(c, m) {
@@ -91,7 +92,10 @@ async function setup() {
     }
     if (url.hostname === 'chatgpt.com') {
       if (url.pathname.startsWith('/__fixture/')) return route.fulfill({ status: 404, body: '' });
-      return route.fulfill({ status: 200, body: pageHtml, headers: { 'content-type': 'text/html; charset=utf-8' } });
+      return route.fulfill({ status: 200, body: pageHtml, headers: {
+        'content-type': 'text/html; charset=utf-8',
+        ...(denyClipboardWrite ? { 'permissions-policy': 'clipboard-write=()' } : {}),
+      } });
     }
     external.push(url.href);
     return route.abort();
@@ -135,6 +139,7 @@ const inspect = (page) =>
 async function test(name, fn) {
   const t0 = Date.now();
   fontMode = 'ok';
+  denyClipboardWrite = false;
   try {
     await fn();
     results.push({ name, ok: true });
@@ -211,6 +216,35 @@ await test('formula selection and copy controls preserve full aligned/mhchem TeX
     await page.locator('[data-testid="copy-turn-action-button"]').click();
     eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `$$${copyTex}$$`, 'Copy Fix reply path with renderer');
   }
+});
+
+await test('formula button and Alt+click copy with page clipboard writes denied by policy', async () => {
+  denyClipboardWrite = true;
+  const page = await open(); await settle(page);
+  await ctx.grantPermissions(['clipboard-read']);
+  if (process.env.ALR_COPY_FIX_SCRIPT) await page.addScriptTag({ content: fs.readFileSync(process.env.ALR_COPY_FIX_SCRIPT, 'utf8') });
+  const denied = await page.evaluate(async () => {
+    try { await navigator.clipboard.writeText('must not write'); return false; }
+    catch (error) { return error.name === 'NotAllowedError'; }
+  });
+  assert(denied, 'page clipboard API must really be denied');
+  const formula = page.locator('alr-math').filter({ has: page.locator('.alr-copy', { hasText: '\\Delta G=' }) });
+  // Keep a real formula selection alive; the fallback must not copy its helper
+  // text or let the page copy-tex handler duplicate it.
+  await formula.evaluate(host => {
+    const range = document.createRange(); range.selectNode(host);
+    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+  });
+  const before = await page.evaluate(() => getSelection().toString());
+  await formula.hover();
+  await formula.getByRole('button', { name: '复制公式 TeX' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.alr-copy-button')].some(button => button.textContent === '已复制'));
+  eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'fallback button real clipboard');
+  eq(await page.evaluate(() => getSelection().toString().replace(/已复制$/, '复制公式')), before, 'selection restored');
+  await formula.locator('.alr-copy').click({ modifiers: ['Alt'] });
+  eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'fallback Alt-click real clipboard');
+  eq(await page.locator('textarea[aria-hidden="true"]').count(), 0, 'temporary textarea removed');
+  await page.screenshot({ path: path.join(outDir, 'clipboard-write-denied.png') });
 });
 
 await test('jsDelivr down -> GitHub raw fallback', async () => {
