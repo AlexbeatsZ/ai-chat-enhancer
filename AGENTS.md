@@ -7,7 +7,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 弹出界面含开关、模式、重新渲染、状态与错误、字号、自定义宏。
 
 ## Current State
-- 2026-11-29 已准备0.3.1元数据和默认/ChatGPT两套产物，版本尚未正式发布或安装；Shale总协调统一验收后发标签/Release。
+- 2026-11-29 0.3.1发布流程因行内复制按钮遮挡题目选项失败，未发资产；行内按钮已移到公式上方，0.3.2元数据与重验进行中，保留已推送0.3.1标签不改写。
 - 2026-11-29 Release 已接入默认/ChatGPT 专用 profile 构建与两套脚本资产上传，profile 实际构建检查通过；版本仍0.3.0，未创建标签/Release，等待 Shale 总协调整合统一交付。
 - 2026-11-29 公式复制/选中修复源码已完成：宿主按钮复制原始 TeX，选区相交显示宿主反馈；类型、258 单元、arm64 Chrome 油猴模拟页 9/9 通过（真实 Command+C/按钮、Copy Fix 协作）。尚未升版本/发布/更新日用脚本，等待 Shale 编辑器六方向总协调统一执行。Mac Shale 当前仍安装 0.2.1，0.3.0 更新处于 approval-required；不得说已部署。详见本月日志。
 - 版本 0.3.0（多站点，2026-11-07 已发布 https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/releases/tag/v0.3.0 ，CI/Release 通过），分支 main，远端公开仓库 https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer 。

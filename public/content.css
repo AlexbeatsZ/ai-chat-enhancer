@@ -42,6 +42,11 @@ alr-math[data-alr-selected], alr-math:focus-within {
   cursor: pointer;
 }
 alr-math:hover > .alr-copy-button, alr-math:focus-within > .alr-copy-button { opacity: 1; }
+/* Inline formulas remain the label's click target, including very short formulas. */
+alr-math[data-alr-display='inline'] > .alr-copy-button {
+  top: auto;
+  bottom: 100%;
+}
 @media (hover: none) { .alr-copy-button { opacity: 1; } }
 
 alr-math[data-alr-display='inline'] {
