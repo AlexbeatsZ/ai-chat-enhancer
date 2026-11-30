@@ -12,6 +12,8 @@
 `node tests/build-userscript-profiles.mjs` 构建双方并检查实际 metadata、身份、权限、稳定 URL、
 运行时相同且默认产物未变。Shale 安装 0.2.1 的待审 0.3.0 因网址范围扩展，不能以本轮复制
 修复自动批准；统一更新时改用此窄资产，保留现有脚本身份与 GM 值。
+Release 工作流运行上述 profile 构建检查，并同时上传默认与 ChatGPT 范围的脚本和 metadata，
+确保窄资产中的固定更新 URL 在每次正式发布后都能取得对应文件。
 - 完全共用：`src/content/controller.ts`（扫描、渲染、原位替换、懒渲染）、`src/dom/*`、`src/tex/*`、`src/render/engine.ts`、
   设置面板 `src/ui/panel.ts`。
 - 平台差异只有三处：

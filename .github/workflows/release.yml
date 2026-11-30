@@ -43,7 +43,7 @@ jobs:
       - run: pnpm test:e2e
 
       - name: Build userscript
-        run: pnpm build:userscript
+        run: node tests/build-userscript-profiles.mjs
       - name: Font data served from this tag matches the hashes compiled into the userscript
         run: git diff --exit-code -- userscript/fonts src/userscript/fontManifest.ts
       - run: pnpm test:userscript
@@ -65,8 +65,9 @@ jobs:
           (cd dist-userscript && sha256sum chatgpt-advanced-latex-renderer.user.js > chatgpt-advanced-latex-renderer.user.js.sha256)
           gh release create "$GITHUB_REF_NAME" "${name}.zip" "${name}.zip.sha256" \
             "${us}.user.js" "${us}.meta.js" "${us}.user.js.sha256" \
+            "${us}.chatgpt.user.js" "${us}.chatgpt.meta.js" \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
             --notes "扩展：下载 ${name}.zip 并解压，在 chrome://extensions（或 edge://extensions）开启开发者模式，点“加载已解压的扩展程序”选择解压后的文件夹。该 zip 也可直接上传到 Chrome Web Store / Edge Add-ons。
 
-          油猴脚本：已安装 Tampermonkey / Violentmonkey 时，点击 chatgpt-advanced-latex-renderer.user.js 即可安装（之后自动更新）。字体数据按需从 jsDelivr / GitHub 下载并用脚本内置的 SHA-256 校验。"
+          油猴脚本：已安装 Tampermonkey / Violentmonkey 时，点击 chatgpt-advanced-latex-renderer.user.js 即可安装（之后自动更新）。仅需原 ChatGPT 站点范围时使用 chatgpt-advanced-latex-renderer.chatgpt.user.js；两者共用源码与脚本身份，请按需要选择一个。字体数据按需从 jsDelivr / GitHub 下载并用脚本内置的 SHA-256 校验。"
