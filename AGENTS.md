@@ -7,9 +7,8 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 弹出界面含开关、模式、重新渲染、状态与错误、字号、自定义宏。
 
 ## Current State
-- 2026-11-29 0.3.1发布流程因行内复制按钮遮挡题目选项失败，未发资产；行内按钮已移到公式上方，0.3.2元数据与重验进行中，保留已推送0.3.1标签不改写。
-- 2026-11-29 Release 已接入默认/ChatGPT 专用 profile 构建与两套脚本资产上传，profile 实际构建检查通过；版本仍0.3.0，未创建标签/Release，等待 Shale 总协调整合统一交付。
-- 2026-11-29 公式复制/选中修复源码已完成：宿主按钮复制原始 TeX，选区相交显示宿主反馈；类型、258 单元、arm64 Chrome 油猴模拟页 9/9 通过（真实 Command+C/按钮、Copy Fix 协作）。尚未升版本/发布/更新日用脚本，等待 Shale 编辑器六方向总协调统一执行。Mac Shale 当前仍安装 0.2.1，0.3.0 更新处于 approval-required；不得说已部署。详见本月日志。
+- 2026-11-29 v0.3.2已正式发布：258单元、20扩展和9油猴、双profile同源码检查通过。Mac日用Shale0.1.114已通过原生设置安装ChatGPT窄资产，ID/GM/enabled/autoUpdate及原matches/grants/connect均保持，真实ChatGPT已出现复制按钮。0.3.1发布CI拦截题目点击遮挡，无Release资产，标签保留不改写；032行内按钮位于公式上方。
+- 默认多站资产/ChatGPT窄资产均由同一构建器生成并发布；仅metadata matches和固定更新资产URL不同，payload相同。不可替用户批准旧030扩站candidate。
 - 版本 0.3.0（多站点，2026-11-07 已发布 https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/releases/tag/v0.3.0 ，CI/Release 通过），分支 main，远端公开仓库 https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer 。
   CI（`.github/workflows/ci.yml`）每次推送 main 跑 typecheck/单元/扩展与脚本构建/e2e；`release.yml` 在 `v*` 标签上校验版本并发布扩展 zip、`.user.js` 和 `.meta.js`。
 - 已实现：KaTeX 失败/偏好命令升级、完整模式、原文公式原位渲染（含题目卡片 label）、```latex 代码块预览失败恢复、
