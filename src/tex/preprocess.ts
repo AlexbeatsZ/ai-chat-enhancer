@@ -1,6 +1,6 @@
 /**
  * Source-level conflict resolution applied before MathJax parses the TeX.
- * See docs/design/macro-conflicts.md. Every rewrite is opt-in by syntax shape only:
+ * See docs/design/mathjax-engine.md. Every rewrite is opt-in by syntax shape only:
  * input that does not match the specific pattern is passed through unchanged.
  */
 import { readGroup, readOptional, skipSpaces, splitTopLevel } from './braces';
@@ -15,9 +15,29 @@ export interface PreprocessOptions {
 export function preprocessTex(tex: string, opts: PreprocessOptions = { smartBraket: true, siunitx: true }): string {
   let out = tex;
   const ex = opts.exclude ?? new Set<string>();
+  if (!ex.has('ce')) out = rewriteCoordinationPlaceholder(out);
   if (opts.siunitx) out = rewriteSiunitx(out, ex);
   if (opts.smartBraket && !ex.has('braket')) out = rewriteBraket(out);
   return out;
+}
+
+/** [ML_n]^q is symbolic notation. mhchem turns the bare \mathit token into invalid TeX. */
+function rewriteCoordinationPlaceholder(tex: string): string {
+  const command = /\\ce(?![a-zA-Z])/g;
+  const placeholder = /^\[ML\\?_\{\s*\\mathit(?:\s+([a-zA-Z])|\s*\{\s*([a-zA-Z])\s*\})\s*\}\](?:\s*\^\{\s*([a-zA-Z])\s*\})?$/;
+  let out = '';
+  let start = 0;
+  for (const match of tex.matchAll(command)) {
+    if (match.index < start || isEscaped(tex, match.index)) continue;
+    const arg = readGroup(tex, skipSpaces(tex, match.index + match[0].length));
+    const parts = arg && placeholder.exec(arg.content.trim());
+    if (!parts || !arg) continue;
+    const [, unbraced, braced, charge] = parts;
+    out += tex.slice(start, match.index) + `[ML_{${unbraced ?? braced}}]`;
+    if (charge) out += `^{${charge}}`;
+    start = arg.end;
+  }
+  return out + tex.slice(start);
 }
 
 /* ------------------------------------------------------------------ braket */

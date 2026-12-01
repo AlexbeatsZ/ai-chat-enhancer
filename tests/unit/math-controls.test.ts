@@ -10,10 +10,10 @@ it('copies the complete original aligned/mhchem source without visual or accessi
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
   const host = document.createElement('alr-math');
   host.textContent = 'duplicate glyphs';
-  const button = mathCopyButton(tex); host.append(button); document.body.append(host);
-  button.click(); await vi.waitFor(() => expect(button.textContent).toBe('已复制'));
+  const button = mathCopyButton(() => tex); host.append(button); document.body.append(host);
+  button.click(); await vi.waitFor(() => expect(button.getAttribute('aria-label')).toBe('已复制'));
   expect(writeText).toHaveBeenCalledExactlyOnceWith(tex);
-  expect(button.textContent).toBe('已复制');
+  expect(button.textContent).toBe('');
 });
 
 it('shows selection on the full formula host and clears it when the range moves away', () => {
@@ -39,8 +39,8 @@ it('copies when the page clipboard permission is denied, preserving the focused 
     return true;
   });
   Object.defineProperty(document, 'execCommand', { configurable: true, value: execute });
-  const button = mathCopyButton('x_{1}+x_{2}'); host.append(button); button.click();
-  await vi.waitFor(() => expect(button.textContent).toBe('已复制'));
+  const button = mathCopyButton(() => 'x_{1}+x_{2}'); host.append(button); button.click();
+  await vi.waitFor(() => expect(button.dataset.copyState).toBe('copied'));
   expect(execute).toHaveBeenCalledExactlyOnceWith('copy');
   expect(document.activeElement).toBe(input);
   expect([input.selectionStart, input.selectionEnd, input.selectionDirection]).toEqual([2, 7, 'backward']);
@@ -52,8 +52,8 @@ it('restores the page selection after the fallback copy', async () => {
   Object.defineProperty(document, 'execCommand', { configurable: true, value: vi.fn(() => true) });
   const paragraph = document.createElement('p'); paragraph.textContent = 'keep selected text'; document.body.append(paragraph);
   const range = document.createRange(); range.selectNodeContents(paragraph); document.getSelection()!.addRange(range);
-  const button = mathCopyButton('x'); document.body.append(button); button.click();
-  await vi.waitFor(() => expect(button.textContent).toBe('已复制'));
+  const button = mathCopyButton(() => 'x'); document.body.append(button); button.click();
+  await vi.waitFor(() => expect(button.dataset.copyState).toBe('copied'));
   expect(document.getSelection()!.toString()).toBe('keep selected text');
 });
 
@@ -62,7 +62,7 @@ it.each(['missing', 'rejected'])('reports failure when both clipboard routes fai
     writeText: vi.fn().mockRejectedValue(new DOMException('Denied', 'NotAllowedError')),
   } });
   Object.defineProperty(document, 'execCommand', { configurable: true, value: vi.fn(() => false) });
-  const button = mathCopyButton('x'); document.body.append(button); button.click();
-  await vi.waitFor(() => expect(button.textContent).toBe('复制失败，请重试'));
+  const button = mathCopyButton(() => 'x'); document.body.append(button); button.click();
+  await vi.waitFor(() => expect(button.getAttribute('aria-label')).toBe('复制失败，请重试'));
   expect(document.querySelector('textarea')).toBeNull();
 });

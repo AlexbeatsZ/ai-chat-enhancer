@@ -41,6 +41,7 @@ export function selectionFragment(range: Range): DocumentFragment {
   const frag = range.cloneContents();
   // Originals we hid (KaTeX replaced by MathJax, <br> inside a multi-line formula) are not content.
   frag.querySelectorAll('[data-alr-hidden]').forEach((e) => e.remove());
+  frag.querySelectorAll('.alr-copy-button').forEach((e) => e.remove());
   // Our formulas -> TeX (data-alr-tex is kept on partially selected clones too).
   frag.querySelectorAll('alr-math').forEach((m) => {
     m.replaceWith(doc.createTextNode(wrap(m.getAttribute('data-alr-tex') ?? '', m.getAttribute('data-alr-display') === 'block')));

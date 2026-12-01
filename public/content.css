@@ -27,22 +27,53 @@ alr-math[data-alr-selected], alr-math:focus-within {
   background-color: color-mix(in srgb, Highlight 18%, transparent);
 }
 
+:where([data-alr-native-copy]) {
+  position: relative;
+}
+
 .alr-copy-button {
   position: absolute;
-  right: 0;
-  top: 0;
+  inset: 0 0 auto auto;
   z-index: 1;
-  font: 12px/1.5 system-ui, sans-serif;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
   color: CanvasText;
-  background: Canvas;
-  border: 1px solid GrayText;
+  background: color-mix(in srgb, Canvas 90%, CanvasText);
+  border: 0;
   border-radius: 4px;
-  padding: 2px 6px;
+  padding: 0;
   opacity: 0;
+  pointer-events: none;
   cursor: pointer;
 }
-alr-math:hover > .alr-copy-button, alr-math:focus-within > .alr-copy-button { opacity: 1; }
-@media (hover: none) { .alr-copy-button { opacity: 1; } }
+
+.alr-copy-button::before, .alr-copy-button::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.alr-copy-button::after {
+  top: 7px;
+  left: 7px;
+  background: inherit;
+}
+
+:is(alr-math, [data-alr-native-copy]):hover > .alr-copy-button,
+.alr-copy-button:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.alr-copy-button[data-copy-state='copied'] { color: #12805c; }
+.alr-copy-button[data-copy-state='error'] { color: #dc2626; }
 
 alr-math[data-alr-display='inline'] {
   display: inline-block;

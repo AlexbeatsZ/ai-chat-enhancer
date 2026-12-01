@@ -57,6 +57,15 @@ describe('engine semantics', () => {
     expect(svg).toContain('data-c="E408"');
   });
 
+  it.each([
+    String.raw`\ce{[ML\_{\mathit n}]^{q}}`,
+    String.raw`\ce{[ML_{\mathit n}]^{q}}`,
+    String.raw`\ce{[ML_{\mathit{n}}]}^{q}`,
+  ])('renders a symbolic coordination complex as a subscript and charge (%s)', async tex => {
+    expect(await svgOf(tex, true)).toBe(await svgOf('[ML_{n}]^{q}', true));
+    expect(preprocessTex(tex, { siunitx: true, smartBraket: true, exclude: new Set(['ce']) })).toBe(tex);
+  });
+
   it('keeps standard \\div as ÷ by default', async () => {
     const svg = await svgOf('a \\div b');
     expect(svg).toContain('data-c="F7"');

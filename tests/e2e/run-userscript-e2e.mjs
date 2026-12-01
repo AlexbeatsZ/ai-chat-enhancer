@@ -35,6 +35,9 @@ const turns = [
 ];
 const copyTex = String.raw`\begin{aligned}\Delta G=t_-\big[&\mu_{\ce{H+},1}+\mu_{\ce{Cl-},1}\\&-\mu_{\ce{H+},2}-\mu_{\ce{Cl-},2}\big]\end{aligned}`;
 turns.push(F.assistantTurn(1, [F.blockMath(copyTex)]));
+const nativeTex = String.raw`\int_0^1 x\,dx=\frac12`;
+const coordinationTex = String.raw`\ce{[ML\_{\mathit n}]^{q}}`;
+turns.push(F.assistantTurn(2, [F.blockMath(nativeTex), F.blockMath(coordinationTex)]));
 const pageHtml = F.page(turns);
 
 // GM_* shim: values persisted in the page's localStorage so reloads keep settings and font cache.
@@ -222,6 +225,41 @@ await test('formula selection and copy controls preserve full aligned/mhchem TeX
   }
 });
 
+await test('native and enhanced display formulas show a copy icon on hover and retain their original TeX', async () => {
+  const page = await open();
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const turn = page.locator('[data-content-search-unit-key^="fallback-turn-2:"]');
+  const native = turn.locator('.katex-display[data-alr-native-copy]');
+  const enhanced = turn.locator('alr-math[data-alr-display="block"]');
+  await enhanced.locator('svg').waitFor();
+  eq(await native.count(), 1, 'native KaTeX remains visible in compat mode');
+  eq(await turn.locator('[data-alr-state="error"]').count(), 0, 'symbolic coordination complex rendered');
+  eq(await enhanced.getAttribute('data-alr-tex'), coordinationTex, 'rendering keeps original TeX for copy');
+  eq(await page.locator('.katex:not(.katex-display *) > .alr-copy-button').count(), 0, 'native inline formulas have no button');
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  for (const [formula, tex] of [[native, nativeTex], [enhanced, coordinationTex]]) {
+    const button = formula.locator(':scope > .alr-copy-button');
+    const style = () => button.evaluate(el => [getComputedStyle(el).opacity, getComputedStyle(el).pointerEvents]);
+    await page.mouse.move(0, 0);
+    eq(await style(), ['0', 'none'], 'idle icon is invisible and does not intercept clicks');
+    await formula.hover();
+    eq(await style(), ['1', 'auto'], 'hover reveals icon');
+    eq(await button.textContent(), '', 'compact icon has no visible label');
+    const box = await button.boundingBox();
+    eq([box.width, box.height], [20, 20], 'small icon control');
+    await button.click();
+    await button.locator('xpath=self::*[@data-copy-state="copied"]').waitFor();
+    eq(await clipboard(), tex, 'icon copies the original TeX');
+  }
+  // Reuse the native DOM node as a streamed update would. The button must read the new source.
+  await native.locator('annotation').evaluate(el => { el.textContent = 'x^3'; });
+  await native.hover();
+  const nativeButton = native.locator(':scope > .alr-copy-button');
+  eq(await nativeButton.count(), 1, 'rescan does not duplicate controls');
+  await nativeButton.click();
+  eq(await clipboard(), 'x^3', 'the button reads the current native source');
+});
+
 await test('formula button and Alt+click copy with page clipboard writes denied by policy', async () => {
   denyClipboardWrite = true;
   const page = await open(); await settle(page);
@@ -242,9 +280,9 @@ await test('formula button and Alt+click copy with page clipboard writes denied 
   const before = await page.evaluate(() => getSelection().toString());
   await formula.hover();
   await formula.getByRole('button', { name: '复制公式 TeX' }).click();
-  await page.waitForFunction(() => [...document.querySelectorAll('.alr-copy-button')].some(button => button.textContent === '已复制'));
+  await formula.locator('.alr-copy-button[data-copy-state="copied"]').waitFor();
   eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'fallback button real clipboard');
-  eq(await page.evaluate(() => getSelection().toString().replace(/已复制$/, '复制公式')), before, 'selection restored');
+  eq(await page.evaluate(() => getSelection().toString()), before, 'selection restored');
   await formula.locator('.alr-copy').click({ modifiers: ['Alt'] });
   eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'fallback Alt-click real clipboard');
   eq(await page.locator('textarea[aria-hidden="true"]').count(), 0, 'temporary textarea removed');

@@ -28,7 +28,8 @@ type Rendered = { ok: true; node: HTMLElement } | { ok: false; error: string };
 
 const CACHE_LIMIT = 3000;
 const ERROR_LIMIT = 50;
-const ATTRS = ['data-alr-hidden', 'data-alr-state', 'data-alr-error', 'data-alr-tex', 'data-alr-copied'];
+const NATIVE_COPY_ATTR = 'data-alr-native-copy';
+const ATTRS = ['data-alr-hidden', 'data-alr-state', 'data-alr-error', 'data-alr-tex', 'data-alr-copied', NATIVE_COPY_ATTR];
 
 export class Controller {
   private settings!: Settings;
@@ -218,10 +219,22 @@ export class Controller {
       });
     }
     const tex = this.sourceOf(unit);
+    this.syncNativeCopy(unit, !!tex && !this.previews.has(unit) && isDisplayUnit(unit));
     if (!tex) return;
     if (unit.getAttribute('data-alr-state') === 'error' && unit.getAttribute('data-alr-tex') === tex) return;
     const want = this.previews.has(unit) || this.settings.mode === 'full' || detectFailure(unit).failed || usesPreferred(tex, this.preferred);
     if (want) this.enqueue(unit, false);
+  }
+
+  private syncNativeCopy(unit: Element, show: boolean) {
+    if (!show && !unit.hasAttribute(NATIVE_COPY_ATTR)) return;
+    const button = unit.querySelector(':scope > .alr-copy-button');
+    if (show === !!button && show === unit.hasAttribute(NATIVE_COPY_ATTR)) return;
+    this.observer.mutate(() => {
+      unit.toggleAttribute(NATIVE_COPY_ATTR, show);
+      if (!show) button?.remove();
+      else if (!button) unit.append(mathCopyButton(() => this.sourceOf(unit)));
+    });
   }
 
   private considerRaw(block: Element, opts: ScanOptions) {
@@ -327,7 +340,7 @@ export class Controller {
     copy.setAttribute('aria-hidden', 'true');
     copy.textContent = display ? `$$${tex}$$` : `$${tex}$`;
     el.appendChild(copy);
-    if (display) el.appendChild(mathCopyButton(tex));
+    if (display) el.appendChild(mathCopyButton(() => tex));
     return el;
   }
 
@@ -341,6 +354,7 @@ export class Controller {
     this.observer.mutate(() => {
       if (r.ok) {
         const el = preview ? r.node : this.makeMath(r.node, tex, display, 'katex');
+        this.syncNativeCopy(unit, false);
         unit.after(el);
         this.links.set(el, unit);
         unit.setAttribute('data-alr-hidden', '');
@@ -441,6 +455,7 @@ export class Controller {
     this.observer.mutate(() => {
       restoreAllBlocks();
       document.querySelectorAll('alr-math, alr-text').forEach((el) => el.remove());
+      document.querySelectorAll(`[${NATIVE_COPY_ATTR}] > .alr-copy-button`).forEach((el) => el.remove());
       document.querySelectorAll(ATTRS.map((a) => `[${a}]`).join(',')).forEach((el) => ATTRS.forEach((a) => el.removeAttribute(a)));
     });
     this.lazy.disconnect();

@@ -1,18 +1,33 @@
 import { copyMathTex } from './clipboard';
 
-/** Formula controls consume the original TeX on the owning host, never SVG text. */
-export function mathCopyButton(tex: string): HTMLButtonElement {
+/** Read the owning formula's original TeX at click time, including after a streaming update. */
+export function mathCopyButton(source: () => string | null): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'alr-copy-button';
-  button.textContent = '复制公式';
   button.setAttribute('aria-label', '复制公式 TeX');
+  button.title = '复制公式 TeX';
+  let reset: ReturnType<typeof setTimeout> | undefined;
+  const feedback = (state: 'copied' | 'error', label: string) => {
+    clearTimeout(reset);
+    button.dataset.copyState = state;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    reset = setTimeout(() => {
+      delete button.dataset.copyState;
+      button.setAttribute('aria-label', '复制公式 TeX');
+      button.title = '复制公式 TeX';
+    }, 1800);
+  };
   button.addEventListener('mousedown', event => { event.preventDefault(); event.stopPropagation(); });
   button.addEventListener('click', event => {
     event.preventDefault(); event.stopPropagation();
-    void copyMathTex(tex).then(() => {
-      button.textContent = '已复制';
-    }, () => { button.textContent = '复制失败，请重试'; });
+    const tex = source();
+    if (!tex) return;
+    void copyMathTex(tex).then(
+      () => feedback('copied', '已复制'),
+      () => feedback('error', '复制失败，请重试'),
+    );
   });
   return button;
 }

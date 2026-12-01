@@ -30,6 +30,8 @@
 | physics 重定义标准命令：`\sin \cos \tan … \exp \log \ln \det \Pr` 带可选 `[n]` **幂次**参数与自动括号（真实对话中 `\ln[\ce{A}]` 被渲染成 ln^A）；`\div`（÷→∇·）、`\Re`、`\Im` | 保持标准 LaTeX 语义 | 自建 TeX 包 `alrstandard`（`src/render/standardFns.ts`，优先级 4：高于 physics 5、低于用户宏 3），重新注册 base 的 NamedFn/NamedOp/字符定义；设置“physics 覆盖标准命令”时不加载。physics 独有名（`\asin`、`\tr`、`\erf`、`\sine` 等）不受影响 |
 | 用户宏与以上改写 | 用户定义的名字不被改写 | `preprocessTex({exclude})` |
 
+`\ce{[ML\_{\mathit n}]^{q}}` 是对话里出现的通式写法。mhchem 把裸 `\mathit n` 展开成 MathJax 无法解析的 `\mathit \text{n}`。去掉 `_` 的反斜杠会改走 `\mathit \mathrm{n}`，也会报错。预处理只把这个带 `\mathit` 的 `[ML_n]` 通式交给普通数学模式，保留变量下标和电荷上标。真实化学式、用户定义的 `\ce` 和已合法的 mhchem 数学片段沿用原解析。复制仍取预处理前的原始 TeX。
+
 验证：`tests/unit/engine.test.ts` 通过输出中竖线个数区分 physics 与 braket 语义（旧的“两者结果相等”断言曾在两者都错时误判通过）。
 
 ## 兼容模式触发条件
