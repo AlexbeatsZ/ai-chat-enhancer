@@ -7,7 +7,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 弹出界面含开关、模式、重新渲染、状态与错误、字号、自定义宏。
 
 ## Current State
-- 2026-11-30 v0.3.6：在 0.3.5 的展示公式悬停图标和配合物通式修复上，补齐 ChatGPT `data-math-display` 宿主。265 单元、11 油猴浏览器和双资产检查通过。0.3.5 的发布 CI 另有 20 扩展用例通过，初版已在隔离的 Mac Shale 0.1.118 经正式更新器从 0.3.4 更新，ID、授权、GM 与开关保留。
+- 2026-11-30 v0.3.6 已发布并通过日用 Mac Shale 0.1.118 原更新器安装。补齐 ChatGPT `data-math-display` 宿主。发布 265 单元、20 扩展、11 油猴浏览器及双资产检查通过，正式 URL 返回 0.3.6。日用脚本身份、授权、开关和 GM 值已核对，已打开页面的重新加载未验收。
 - 2026-11-29 v0.3.4已正式发布并经Mac Shale0.1.115原更新器安装/刷新页面：仅display创建复制按钮，实际metadata为原两条ChatGPT matches，GM/ID/enabled/autoUpdate/grants/connect保持。发布CI262单元/20扩展/10油猴通过；独立原生包guest在默认拒绝网页clipboard权限时按钮与Alt点击精确TeX已验，不内置到Markdown。
 - 2026-11-29 v0.3.4准备：用户明确复制按钮仅展示公式，行内不创建。0.3.3已正式发布并经Mac Shale更新器抓取，原生包隔离guest在默认拒绝clipboard权限时按钮/Alt点击完整TeX通过；034继续独立仓库/metadata交付。
 - 2026-11-29 v0.3.3准备：修复网页clipboard权限被拒绝时按钮/Alt点击失败，复用浏览器原生copy回退，不新增GM授权、不更改Shale宿主权限。262单元和10油猴浏览器通过（含真实Permissions-Policy拒绝与双方脚本集成）；待正式Release与更新器抓取，不宣称已安装。此前0.3.2仅显示按钮未验真实剪贴板，不能算复制成功。
