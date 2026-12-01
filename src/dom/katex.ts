@@ -43,7 +43,7 @@ export function findRenderedUnits(root: ParentNode): Element[] {
 export function isDisplayUnit(unit: Element): boolean {
   if (unit.matches('.katex-display')) return true;
   if (unit.matches(HOST_SELECTOR)) {
-    const d = unit.getAttribute('display') ?? unit.getAttribute('data-display');
+    const d = unit.getAttribute('data-math-display') ?? unit.getAttribute('display') ?? unit.getAttribute('data-display');
     if (d) return d === 'block' || d === 'true';
     return !!unit.querySelector('.katex-display') || !!unit.parentElement?.closest('[data-d-block], .math-block');
   }

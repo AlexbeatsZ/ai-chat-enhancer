@@ -37,7 +37,8 @@ const copyTex = String.raw`\begin{aligned}\Delta G=t_-\big[&\mu_{\ce{H+},1}+\mu_
 turns.push(F.assistantTurn(1, [F.blockMath(copyTex)]));
 const nativeTex = String.raw`\int_0^1 x\,dx=\frac12`;
 const coordinationTex = String.raw`\ce{[ML\_{\mathit n}]^{q}}`;
-turns.push(F.assistantTurn(2, [F.blockMath(nativeTex), F.blockMath(coordinationTex)]));
+const modernFormula = (tex, display) => `<span role="math" data-math-source="${tex}" data-math-display="${display}"${display ? ' style="display:block"' : ''}><span class="katex">${tex}</span></span>`;
+turns.push(F.assistantTurn(2, [F.blockMath(nativeTex), F.blockMath(coordinationTex), modernFormula('x^4', true), modernFormula('x^5', false)]));
 const pageHtml = F.page(turns);
 
 // GM_* shim: values persisted in the page's localStorage so reloads keep settings and font cache.
@@ -231,13 +232,14 @@ await test('native and enhanced display formulas show a copy icon on hover and r
   const turn = page.locator('[data-content-search-unit-key^="fallback-turn-2:"]');
   const native = turn.locator('.katex-display[data-alr-native-copy]');
   const enhanced = turn.locator('alr-math[data-alr-display="block"]');
+  const modern = turn.locator('[data-math-display="true"][data-alr-native-copy]');
   await enhanced.locator('svg').waitFor();
   eq(await native.count(), 1, 'native KaTeX remains visible in compat mode');
   eq(await turn.locator('[data-alr-state="error"]').count(), 0, 'symbolic coordination complex rendered');
   eq(await enhanced.getAttribute('data-alr-tex'), coordinationTex, 'rendering keeps original TeX for copy');
-  eq(await page.locator('.katex:not(.katex-display *) > .alr-copy-button').count(), 0, 'native inline formulas have no button');
+  eq(await page.locator('.katex:not(.katex-display *) > .alr-copy-button, [data-math-display="false"] > .alr-copy-button').count(), 0, 'native inline formulas have no button');
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
-  for (const [formula, tex] of [[native, nativeTex], [enhanced, coordinationTex]]) {
+  for (const [formula, tex] of [[native, nativeTex], [enhanced, coordinationTex], [modern, 'x^4']]) {
     const button = formula.locator(':scope > .alr-copy-button');
     const style = () => button.evaluate(el => [getComputedStyle(el).opacity, getComputedStyle(el).pointerEvents]);
     await page.mouse.move(0, 0);
