@@ -1,29 +1,31 @@
-import { copyMathTex, wrapTex } from './clipboard';
+import { copyMathTex, rawTex, wrapTex } from './clipboard';
 
 /** Read the owning formula's original TeX at click time, including after a streaming update. */
-export function mathCopyButton(source: () => string | null, display = true): HTMLButtonElement {
+export function mathCopyButton(source: () => string | null, display = true, format: 'wrapped' | 'raw' = 'wrapped'): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'alr-copy-button';
-  button.setAttribute('aria-label', '复制公式 TeX');
-  button.title = '复制公式 TeX';
+  button.dataset.copyFormat = format;
+  const label = format === 'raw' ? '复制纯 TeX 源码' : '复制公式（带定界符）';
+  button.setAttribute('aria-label', label);
+  button.title = label;
   let reset: ReturnType<typeof setTimeout> | undefined;
-  const feedback = (state: 'copied' | 'error', label: string) => {
+  const feedback = (state: 'copied' | 'error', message: string) => {
     clearTimeout(reset);
     button.dataset.copyState = state;
-    button.setAttribute('aria-label', label);
-    button.title = label;
+    button.setAttribute('aria-label', message);
+    button.title = message;
     reset = setTimeout(() => {
       delete button.dataset.copyState;
-      button.setAttribute('aria-label', '复制公式 TeX');
-      button.title = '复制公式 TeX';
+      button.setAttribute('aria-label', label);
+      button.title = label;
     }, 1800);
   };
   button.addEventListener('mousedown', event => { event.preventDefault(); event.stopPropagation(); });
   button.addEventListener('click', event => {
     event.preventDefault(); event.stopPropagation();
     const raw = source();
-    const tex = raw ? wrapTex(raw, display) : '';
+    const tex = raw ? (format === 'raw' ? rawTex(raw) : wrapTex(raw, display)) : '';
     if (!tex) return;
     void copyMathTex(tex).then(
       () => feedback('copied', '已复制'),
@@ -31,6 +33,10 @@ export function mathCopyButton(source: () => string | null, display = true): HTM
     );
   });
   return button;
+}
+
+export function mathCopyButtons(source: () => string | null): HTMLButtonElement[] {
+  return [mathCopyButton(source), mathCopyButton(source, true, 'raw')];
 }
 
 /** SVG paths have no selectable text rectangles; highlight their complete source owner. */

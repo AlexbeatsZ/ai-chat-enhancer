@@ -19,7 +19,7 @@ import {
 } from '../dom/rawText';
 import { BatchedObserver } from './observer';
 import { handleCopy } from './copy';
-import { mathCopyButton, updateMathSelection } from './mathControls';
+import { mathCopyButtons, updateMathSelection } from './mathControls';
 import { copyMathTex, wrapTex } from './clipboard';
 import { LazyQueue } from './lazy';
 
@@ -228,12 +228,12 @@ export class Controller {
 
   private syncNativeCopy(unit: Element, show: boolean) {
     if (!show && !unit.hasAttribute(NATIVE_COPY_ATTR)) return;
-    const button = unit.querySelector(':scope > .alr-copy-button');
-    if (show === !!button && show === unit.hasAttribute(NATIVE_COPY_ATTR)) return;
+    const buttons = unit.querySelectorAll(':scope > .alr-copy-button');
+    if (buttons.length === (show ? 2 : 0) && show === unit.hasAttribute(NATIVE_COPY_ATTR)) return;
     this.observer.mutate(() => {
       unit.toggleAttribute(NATIVE_COPY_ATTR, show);
-      if (!show) button?.remove();
-      else if (!button) unit.append(mathCopyButton(() => this.sourceOf(unit)));
+      buttons.forEach(button => button.remove());
+      if (show) unit.append(...mathCopyButtons(() => this.sourceOf(unit)));
     });
   }
 
@@ -340,7 +340,7 @@ export class Controller {
     copy.setAttribute('aria-hidden', 'true');
     copy.textContent = wrapTex(tex, display);
     el.appendChild(copy);
-    if (display) el.appendChild(mathCopyButton(() => tex, true));
+    if (display) el.append(...mathCopyButtons(() => tex));
     return el;
   }
 

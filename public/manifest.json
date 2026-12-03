@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ChatGPT Advanced LaTeX Renderer",
   "short_name": "Advanced LaTeX",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "Local MathJax 4 LaTeX rendering for ChatGPT, Claude, Gemini, AI Studio, DeepSeek, Grok, Kimi, Doubao, Qwen and more: mhchem (\\ce, \\pu), physics, AMS, custom macros. No data leaves the browser.",
   "minimum_chrome_version": "120",
   "permissions": [

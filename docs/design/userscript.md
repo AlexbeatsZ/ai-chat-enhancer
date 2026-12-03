@@ -49,6 +49,8 @@ Release 工作流运行上述 profile 构建检查，并同时上传默认与 Ch
 
 ## 合并 ChatGPT 复制（0.3.8）
 
+0.3.9 沿用同一整合版和固定更新 URL，展示公式提供带定界符和纯源码两个复制按钮。Shale 只保留整合版脚本，删除原独立 Copy Fix 条目；Renderer 身份、设置、GM 值和授权保持。其他浏览器直接安装同一 Release 的 `.user.js`。
+
 两个用户脚本分发范围共享同一份合并代码。在 ChatGPT，内嵌的 Copy Fix 先注册 Markdown 选区复制，随后 Renderer 处理公式显示与公式按钮。选区内的公式写一次，展示与行内分别使用 `\[...\]` 和 `\(...\)`。旧 Copy Fix 与合并版共享网页实例标记，切换完成后可以停用旧条目。
 
 构建读取 `vendor/chatgpt-copy-fix.js`，内容来自发布仓库内已固定的源提交，运行时随脚本一起缓存。DIL 导出用 `unsafeWindow` 读取所属网页组件的 React 属性，因此 Shale 将对原 Renderer 的更新列为待审阅。两种站点范围保留原有身份和更新 URL。合并版的网页范围内运行独立脚本的 SVG 和 DIL 导出逻辑。

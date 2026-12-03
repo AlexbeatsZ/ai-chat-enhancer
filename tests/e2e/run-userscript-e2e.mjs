@@ -183,7 +183,7 @@ await test('renders like the extension: \\ce, physics, raw $...$, ```latex previ
     .every(el => el.querySelector(':scope > .alr-copy-button')));
   const displayButtons = await page.locator('alr-math[data-alr-display="block"]').evaluateAll(formulas =>
     formulas.map(formula => formula.querySelectorAll(':scope > .alr-copy-button').length));
-  assert(displayButtons.length > 0 && displayButtons.every(count => count === 1), 'each rendered display formula owns one copy button');
+  assert(displayButtons.length > 0 && displayButtons.every(count => count === 2), 'each rendered display formula owns wrapped and raw copy buttons');
   for (const t of ['\\ce{Fe^{3+} + e- -> Fe^{2+}}', '\\ce{A <=> B}', '\\bra{\\psi}\\ket{\\phi}=\\braket{\\psi|\\phi}', 'E=h\\nu']) assert(r.alrTex.includes(t), `missing ${t}: ${JSON.stringify(r.alrTex)}`);
   eq(r.codeblockLines, 2, '```latex preview lines');
   eq(r.visibleRed, 0, 'visible red KaTeX');
@@ -235,7 +235,7 @@ await test('formula selection and copy controls preserve full aligned/mhchem TeX
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   const formula = page.locator('alr-math').filter({ has: page.locator('.alr-copy', { hasText: '\\Delta G=' }) });
   await formula.hover();
-  await formula.getByRole('button', { name: '复制公式 TeX' }).click();
+  await formula.getByRole('button', { name: '复制公式（带定界符）' }).click();
   eq(await page.evaluate(() => navigator.clipboard.readText()), `\\[${copyTex}\\]`, 'button copies original body wrapped in \\[...\\]');
   const box = await formula.boundingBox();
   await page.mouse.move(box.x + 4, box.y + box.height / 2);
@@ -279,7 +279,8 @@ await test('native and enhanced display formulas show a copy icon on hover and r
   eq(await page.locator('.katex:not(.katex-display *) > .alr-copy-button, [data-math-display="false"] > .alr-copy-button').count(), 0, 'native inline formulas have no button');
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   for (const [formula, tex] of [[native, nativeTex], [enhanced, coordinationTex], [modern, 'x^4']]) {
-    const button = formula.locator(':scope > .alr-copy-button');
+    const button = formula.locator(':scope > .alr-copy-button[data-copy-format="wrapped"]');
+    const rawButton = formula.locator(':scope > .alr-copy-button[data-copy-format="raw"]');
     const style = () => button.evaluate(el => [getComputedStyle(el).opacity, getComputedStyle(el).pointerEvents]);
     await page.mouse.move(0, 0);
     eq(await style(), ['0', 'none'], 'idle icon is invisible and does not intercept clicks');
@@ -291,16 +292,24 @@ await test('native and enhanced display formulas show a copy icon on hover and r
     await button.click();
     await button.locator('xpath=self::*[@data-copy-state="copied"]').waitFor();
     eq(await clipboard(), `\\[${tex}\\]`, 'icon copies the original TeX wrapped in \\[...\\]');
+    const rawBox = await rawButton.boundingBox();
+    assert(rawBox.x >= box.x + box.width, 'copy buttons do not overlap');
+    await rawButton.click();
+    await rawButton.locator('xpath=self::*[@data-copy-state="copied"]').waitFor();
+    eq(await clipboard(), tex, 'source icon copies the complete original TeX without delimiters');
   }
   await turn.locator('[data-math-display="false"]').click({ modifiers: ['Alt'] });
   eq(await clipboard(), '\\(x^5\\)', 'Alt+click on inline formula wraps in \\(...\\)');
   // Reuse the native DOM node as a streamed update would. The button must read the new source.
   await native.locator('annotation').evaluate(el => { el.textContent = 'x^3'; });
   await native.hover();
-  const nativeButton = native.locator(':scope > .alr-copy-button');
-  eq(await nativeButton.count(), 1, 'rescan does not duplicate controls');
+  const nativeButton = native.locator(':scope > .alr-copy-button[data-copy-format="wrapped"]');
+  eq(await native.locator(':scope > .alr-copy-button').count(), 2, 'rescan does not duplicate controls');
   await nativeButton.click();
   eq(await clipboard(), '\\[x^3\\]', 'the button reads the current native source wrapped in \\[...\\]');
+  await native.locator(':scope > .alr-copy-button[data-copy-format="raw"]').click();
+  eq(await clipboard(), 'x^3', 'the raw button also reads the updated source');
+  await formulaScreenshot(page, turn);
 });
 
 await test('formula button and Alt+click copy with page clipboard writes denied by policy', async () => {
@@ -322,15 +331,23 @@ await test('formula button and Alt+click copy with page clipboard writes denied 
   });
   const before = await page.evaluate(() => getSelection().toString());
   await formula.hover();
-  await formula.getByRole('button', { name: '复制公式 TeX' }).click();
+  await formula.getByRole('button', { name: '复制公式（带定界符）' }).click();
   await formula.locator('.alr-copy-button[data-copy-state="copied"]').waitFor();
   eq(await page.evaluate(() => navigator.clipboard.readText()), `\\[${copyTex}\\]`, 'fallback button real clipboard');
   eq(await page.evaluate(() => getSelection().toString()), before, 'selection restored');
+  await formula.getByRole('button', { name: '复制纯 TeX 源码' }).click();
+  eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'fallback raw button real clipboard');
+  eq(await page.evaluate(() => getSelection().toString()), before, 'raw fallback restores selection');
   await formula.locator('.alr-copy').click({ modifiers: ['Alt'] });
   eq(await page.evaluate(() => navigator.clipboard.readText()), `\\[${copyTex}\\]`, 'fallback Alt-click real clipboard');
   eq(await page.locator('textarea[aria-hidden="true"]').count(), 0, 'temporary textarea removed');
   await page.screenshot({ path: path.join(outDir, 'clipboard-write-denied.png') });
 });
+
+async function formulaScreenshot(page, turn) {
+  await turn.locator('[data-alr-native-copy]').first().hover();
+  await turn.screenshot({ path: path.join(outDir, 'formula-copy-buttons.png') });
+}
 
 await test('jsDelivr down -> GitHub raw fallback', async () => {
   fontMode = 'jsdelivr-down';

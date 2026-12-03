@@ -8,6 +8,17 @@ export function wrapTex(tex: string, display: boolean): string {
   return display ? `\\[${body}\\]` : `\\(${body}\\)`;
 }
 
+/** Remove one complete outer math delimiter pair, preserving the TeX body. */
+export function rawTex(tex: string): string {
+  const body = tex.trim();
+  for (const [open, close] of [['\\[', '\\]'], ['\\(', '\\)'], ['$$', '$$'], ['$', '$']]) {
+    if (body.length >= open.length + close.length && body.startsWith(open) && body.endsWith(close)) {
+      return body.slice(open.length, -close.length).trim();
+    }
+  }
+  return body;
+}
+
 /** Use the page API when available, then the user-activated native copy path.
  * Embedded browsers may deny navigator.clipboard while still allowing a normal
  * copy command. No userscript grants or host permissions are expanded here.

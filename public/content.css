@@ -66,6 +66,20 @@ alr-math[data-alr-selected], alr-math:focus-within {
   background: inherit;
 }
 
+.alr-copy-button[data-copy-format='wrapped'] { right: 24px; }
+
+.alr-copy-button[data-copy-format='raw']::before {
+  content: '</>';
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  font: 11px/20px monospace;
+  text-align: center;
+}
+
+.alr-copy-button[data-copy-format='raw']::after { display: none; }
+
 :is(alr-math, [data-alr-native-copy]):hover > .alr-copy-button,
 .alr-copy-button:focus-visible {
   opacity: 1;

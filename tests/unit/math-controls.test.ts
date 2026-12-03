@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
-import { wrapTex } from '../../src/content/clipboard';
-import { mathCopyButton, updateMathSelection } from '../../src/content/mathControls';
+import { rawTex, wrapTex } from '../../src/content/clipboard';
+import { mathCopyButton, mathCopyButtons, updateMathSelection } from '../../src/content/mathControls';
 
 beforeEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); document.getSelection()?.removeAllRanges(); });
 
@@ -25,6 +25,27 @@ it('copies the complete original aligned/mhchem source wrapped in \\[...\\] with
   expect(button.textContent).toBe('');
 });
 
+it('offers distinct wrapped and raw buttons that read the current source at click time', async () => {
+  let source = String.raw`\[\ce{[ML_{n}]^{q}}\]`;
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  const [wrapped, raw] = mathCopyButtons(() => source);
+  document.body.append(wrapped, raw);
+  expect([wrapped.title, raw.title]).toEqual(['复制公式（带定界符）', '复制纯 TeX 源码']);
+  wrapped.click();
+  await vi.waitFor(() => expect(writeText).toHaveBeenLastCalledWith(source));
+  raw.click();
+  await vi.waitFor(() => expect(writeText).toHaveBeenLastCalledWith(String.raw`\ce{[ML_{n}]^{q}}`));
+  source = String.raw`\begin{aligned}a&=b\\c&=d\end{aligned}`;
+  raw.click();
+  await vi.waitFor(() => expect(writeText).toHaveBeenLastCalledWith(source));
+});
+
+it.each([String.raw`\[x\]`, String.raw`\(x\)`, '$$x$$', '$x$', 'x'])('removes only the outer math delimiters from %s', source => {
+  expect(rawTex(source)).toBe('x');
+  expect(rawTex(String.raw`\left[x\right]`)).toBe(String.raw`\left[x\right]`);
+});
+
 it('shows selection on the full formula host and clears it when the range moves away', () => {
   document.body.innerHTML = '<p>before<alr-math><svg></svg><span class="alr-copy">source</span></alr-math>after</p>';
   const host = document.querySelector('alr-math')!;
@@ -35,7 +56,7 @@ it('shows selection on the full formula host and clears it when the range moves 
   expect(host.hasAttribute('data-alr-selected')).toBe(false);
 });
 
-it('copies when the page clipboard permission is denied, preserving the focused input selection', async () => {
+it.each(['wrapped', 'raw'] as const)('copies %s when the page clipboard permission is denied, preserving the focused input selection', async format => {
   const writeText = vi.fn().mockRejectedValue(new DOMException('Denied', 'NotAllowedError'));
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
   const host = document.createElement('alr-math'); host.textContent = 'selected formula';
@@ -43,12 +64,12 @@ it('copies when the page clipboard permission is denied, preserving the focused 
   document.body.append(host, input); input.focus(); input.setSelectionRange(2, 7, 'backward');
   const execute = vi.fn(() => {
     expect(document.activeElement).toBeInstanceOf(HTMLTextAreaElement);
-    expect((document.activeElement as HTMLTextAreaElement).value).toBe('\\[x_{1}+x_{2}\\]');
+    expect((document.activeElement as HTMLTextAreaElement).value).toBe(format === 'raw' ? 'x_{1}+x_{2}' : '\\[x_{1}+x_{2}\\]');
     expect(document.getSelection()!.isCollapsed).toBe(true);
     return true;
   });
   Object.defineProperty(document, 'execCommand', { configurable: true, value: execute });
-  const button = mathCopyButton(() => 'x_{1}+x_{2}'); host.append(button); button.click();
+  const button = mathCopyButton(() => 'x_{1}+x_{2}', true, format); host.append(button); button.click();
   await vi.waitFor(() => expect(button.dataset.copyState).toBe('copied'));
   expect(execute).toHaveBeenCalledExactlyOnceWith('copy');
   expect(document.activeElement).toBe(input);
