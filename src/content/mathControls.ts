@@ -1,7 +1,7 @@
-import { copyMathTex } from './clipboard';
+import { copyMathTex, wrapTex } from './clipboard';
 
 /** Read the owning formula's original TeX at click time, including after a streaming update. */
-export function mathCopyButton(source: () => string | null): HTMLButtonElement {
+export function mathCopyButton(source: () => string | null, display = true): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'alr-copy-button';
@@ -22,7 +22,8 @@ export function mathCopyButton(source: () => string | null): HTMLButtonElement {
   button.addEventListener('mousedown', event => { event.preventDefault(); event.stopPropagation(); });
   button.addEventListener('click', event => {
     event.preventDefault(); event.stopPropagation();
-    const tex = source();
+    const raw = source();
+    const tex = raw ? wrapTex(raw, display) : '';
     if (!tex) return;
     void copyMathTex(tex).then(
       () => feedback('copied', '已复制'),

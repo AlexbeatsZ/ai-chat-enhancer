@@ -7,6 +7,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 弹出界面含开关、模式、重新渲染、状态与错误、字号、自定义宏。
 
 ## Current State
+- 2026-12-03 v0.3.7：全部公式复制入口（悬停复制按钮、Alt+单击、拖选复制及 `.alr-copy` 辅助源码层）统一使用标准 LaTeX 定界符 `\[...\]`（展示公式）与 `\(...\)`（行内公式），不再裸复制无定界符 TeX 或输出 `$/$$`。本地 typecheck、266 单元、扩展构建、双 profile 资产检查与 11 项 arm64 Chrome 油猴端到端（含 Copy Fix 3.5.1-local 联合）通过；推送 `v0.3.7` 触发 GitHub Release 自动构建并发布全部资产。
 - 2026-11-30 v0.3.6 已发布并通过日用 Mac Shale 0.1.118 原更新器安装。补齐 ChatGPT `data-math-display` 宿主。发布 265 单元、20 扩展、11 油猴浏览器及双资产检查通过，正式 URL 返回 0.3.6。日用脚本身份、授权、开关和 GM 值已核对，已打开页面的重新加载未验收。
 - 2026-11-29 v0.3.4已正式发布并经Mac Shale0.1.115原更新器安装/刷新页面：仅display创建复制按钮，实际metadata为原两条ChatGPT matches，GM/ID/enabled/autoUpdate/grants/connect保持。发布CI262单元/20扩展/10油猴通过；独立原生包guest在默认拒绝网页clipboard权限时按钮与Alt点击精确TeX已验，不内置到Markdown。
 - 2026-11-29 v0.3.4准备：用户明确复制按钮仅展示公式，行内不创建。0.3.3已正式发布并经Mac Shale更新器抓取，原生包隔离guest在默认拒绝clipboard权限时按钮/Alt点击完整TeX通过；034继续独立仓库/metadata交付。

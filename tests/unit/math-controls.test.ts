@@ -1,10 +1,19 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
+import { wrapTex } from '../../src/content/clipboard';
 import { mathCopyButton, updateMathSelection } from '../../src/content/mathControls';
 
 beforeEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); document.getSelection()?.removeAllRanges(); });
 
-it('copies the complete original aligned/mhchem source without visual or accessibility text', async () => {
+it('wraps display and inline TeX with standard LaTeX delimiters without double wrapping', () => {
+  expect(wrapTex('x + 1', false)).toBe('\\(x + 1\\)');
+  expect(wrapTex('a = b', true)).toBe('\\[a = b\\]');
+  expect(wrapTex('\\[a = b\\]', true)).toBe('\\[a = b\\]');
+  expect(wrapTex('\\(x + 1\\)', false)).toBe('\\(x + 1\\)');
+  expect(wrapTex('   ', true)).toBe('');
+});
+
+it('copies the complete original aligned/mhchem source wrapped in \\[...\\] without visual or accessibility text', async () => {
   const tex = String.raw`\begin{aligned}\Delta G=t_-[&\mu_{\ce{H+},1}+\mu_{\ce{Cl-},1}\\&-\mu_{\ce{H+},2}-\mu_{\ce{Cl-},2}]\end{aligned}`;
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
@@ -12,7 +21,7 @@ it('copies the complete original aligned/mhchem source without visual or accessi
   host.textContent = 'duplicate glyphs';
   const button = mathCopyButton(() => tex); host.append(button); document.body.append(host);
   button.click(); await vi.waitFor(() => expect(button.getAttribute('aria-label')).toBe('已复制'));
-  expect(writeText).toHaveBeenCalledExactlyOnceWith(tex);
+  expect(writeText).toHaveBeenCalledExactlyOnceWith(`\\[${tex}\\]`);
   expect(button.textContent).toBe('');
 });
 
@@ -34,7 +43,7 @@ it('copies when the page clipboard permission is denied, preserving the focused 
   document.body.append(host, input); input.focus(); input.setSelectionRange(2, 7, 'backward');
   const execute = vi.fn(() => {
     expect(document.activeElement).toBeInstanceOf(HTMLTextAreaElement);
-    expect((document.activeElement as HTMLTextAreaElement).value).toBe('x_{1}+x_{2}');
+    expect((document.activeElement as HTMLTextAreaElement).value).toBe('\\[x_{1}+x_{2}\\]');
     expect(document.getSelection()!.isCollapsed).toBe(true);
     return true;
   });

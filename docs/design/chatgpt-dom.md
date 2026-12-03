@@ -76,8 +76,10 @@
 
 ### 复制（`src/content/copy.ts`）
 
+2026-12-03（v0.3.7）：全部公式复制入口（悬停复制按钮、Alt+单击、拖选复制及 `.alr-copy` 辅助源码层）统一使用标准 LaTeX 定界符：展示公式 `\[...\]`、行内公式 `\(...\)`（`wrapTex` 位于 `src/content/clipboard.ts`，若已带外层 `\[...\]` / `\(...\)` 则不重复包裹）。
+
 2026-11-29：渲染宿主新增“复制公式”按钮，读取创建宿主时的完整原始 TeX，不读 SVG 的
-`data-latex` 子表达式，不携带分隔符。拖选则仍沿用 `selectionFragment` 的带分隔符输出。
+`data-latex` 子表达式（0.3.7 起已改为包裹 `\[...\]`）。拖选沿用 `selectionFragment` 的带定界符输出。
 `selectionchange` 只为选区相交的完整 `alr-math` 添加 `data-alr-selected`，用宿主轮廓和淡色背景
 补足 SVG 无原生文本选中矩形的反馈；选区移开立即去除，不改变浏览器选区。按钮不进入复制输出。
 原先裁成 1px 的辅助源码改为宿主内透明可选层（不参与布局，aria-hidden），让鼠标在 SVG

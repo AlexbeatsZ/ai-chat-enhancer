@@ -13,7 +13,7 @@ function upgrade(k: Element) {
   m.setAttribute('data-alr-tex', tex);
   m.setAttribute('data-alr-src', 'katex');
   m.setAttribute('data-alr-display', k.matches('.katex-display') ? 'block' : 'inline');
-  m.innerHTML = `<mjx-container><svg><g><path d="M0 0"></path></g></svg></mjx-container><span class="alr-copy">${k.matches('.katex-display') ? '$$' + tex + '$$' : '$' + tex + '$'}</span>`;
+  m.innerHTML = `<mjx-container><svg><g><path d="M0 0"></path></g></svg></mjx-container><span class="alr-copy">${k.matches('.katex-display') ? '\\[' + tex + '\\]' : '\\(' + tex + '\\)'}</span>`;
   k.after(m);
   k.setAttribute('data-alr-hidden', '');
 }
@@ -75,7 +75,7 @@ describe('copy', () => {
     raw.setAttribute('data-alr-tex', 'a+b');
     raw.setAttribute('data-alr-src', 'text');
     raw.setAttribute('data-alr-display', 'inline');
-    raw.innerHTML = '<mjx-container><svg></svg></mjx-container><span class="alr-copy">$a+b$</span>';
+    raw.innerHTML = '<mjx-container><svg></svg></mjx-container><span class="alr-copy">\\(a+b\\)</span>';
     p.lastChild!.textContent = ' 和原文 ';
     p.appendChild(raw);
 
@@ -90,8 +90,8 @@ describe('copy', () => {
     expect(count('E^\\circ')).toBe(1);
     expect(count('\\ce{A <=> B}')).toBe(1);
     expect(count('a+b')).toBe(1);
-    expect(text).toContain('其中 $[\\ce{D}]$ 表示浓度');
-    expect(text).toContain('$$\\ce{A <=> B}$$');
+    expect(text).toContain('其中 \\([\\ce{D}]\\) 表示浓度');
+    expect(text).toContain('\\[\\ce{A <=> B}\\]');
     expect(data.get('text/html')).not.toContain('<svg');
     document.removeEventListener('copy', pageCopyTex);
   });
@@ -100,7 +100,7 @@ describe('copy', () => {
     document.body.innerHTML = assistantTurn(0, [para(`x ${inlineMath('\\ce{H2O}')} y`)]);
     upgrade(document.querySelector('.katex')!);
     const r = select(document.querySelector('alr-math svg')!);
-    expect(fragmentText(selectionFragment(r))).toBe('$\\ce{H2O}$');
+    expect(fragmentText(selectionFragment(r))).toBe('\\(\\ce{H2O}\\)');
   });
 
   it('selections without our formulas are left to the page', () => {

@@ -1,3 +1,13 @@
+/** Format TeX with standard LaTeX delimiters: \[...\] for display, \(...\) for inline. */
+export function wrapTex(tex: string, display: boolean): string {
+  const body = tex.trim();
+  if (!body) return '';
+  if ((body.startsWith('\\[') && body.endsWith('\\]')) || (body.startsWith('\\(') && body.endsWith('\\)'))) {
+    return body;
+  }
+  return display ? `\\[${body}\\]` : `\\(${body}\\)`;
+}
+
 /** Use the page API when available, then the user-activated native copy path.
  * Embedded browsers may deny navigator.clipboard while still allowing a normal
  * copy command. No userscript grants or host permissions are expanded here.

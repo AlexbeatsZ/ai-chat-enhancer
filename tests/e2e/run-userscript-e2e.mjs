@@ -197,7 +197,7 @@ await test('formula selection and copy controls preserve full aligned/mhchem TeX
   const formula = page.locator('alr-math').filter({ has: page.locator('.alr-copy', { hasText: '\\Delta G=' }) });
   await formula.hover();
   await formula.getByRole('button', { name: '复制公式 TeX' }).click();
-  eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'button copies original body');
+  eq(await page.evaluate(() => navigator.clipboard.readText()), `\\[${copyTex}\\]`, 'button copies original body wrapped in \\[...\\]');
   const box = await formula.boundingBox();
   await page.mouse.move(box.x + 4, box.y + box.height / 2);
   await page.mouse.down();
@@ -205,14 +205,14 @@ await test('formula selection and copy controls preserve full aligned/mhchem TeX
   await page.mouse.up();
   await page.waitForFunction(() => document.querySelector('alr-math[data-alr-selected]'));
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+c');
-  eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `$$${copyTex}$$`, 'actual mouse selection copy');
+  eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `\\[${copyTex}\\]`, 'actual mouse selection copy');
   await formula.evaluate(host => {
     const range = document.createRange(); range.selectNode(host);
     const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
   });
   await page.waitForFunction(() => document.querySelector('alr-math[data-alr-selected]'));
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+c');
-  eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `$$${copyTex}$$`, 'actual selection copy');
+  eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `\\[${copyTex}\\]`, 'actual selection copy');
   await page.screenshot({ path: path.join(outDir, 'formula-selection-copy.png'), fullPage: true });
   if (process.env.ALR_COPY_FIX_SCRIPT) {
     await page.addScriptTag({ content: fs.readFileSync(process.env.ALR_COPY_FIX_SCRIPT, 'utf8') });
@@ -222,7 +222,7 @@ await test('formula selection and copy controls preserve full aligned/mhchem TeX
       const button = document.createElement('button'); button.dataset.testid = 'copy-turn-action-button'; turn.append(button);
     });
     await page.locator('[data-testid="copy-turn-action-button"]').click();
-    eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `$$${copyTex}$$`, 'Copy Fix reply path with renderer');
+    eq((await page.evaluate(() => navigator.clipboard.readText())).trim(), `\\[${copyTex}\\]`, 'Copy Fix reply path with renderer');
   }
 });
 
@@ -251,15 +251,17 @@ await test('native and enhanced display formulas show a copy icon on hover and r
     eq([box.width, box.height], [20, 20], 'small icon control');
     await button.click();
     await button.locator('xpath=self::*[@data-copy-state="copied"]').waitFor();
-    eq(await clipboard(), tex, 'icon copies the original TeX');
+    eq(await clipboard(), `\\[${tex}\\]`, 'icon copies the original TeX wrapped in \\[...\\]');
   }
+  await turn.locator('[data-math-display="false"]').click({ modifiers: ['Alt'] });
+  eq(await clipboard(), '\\(x^5\\)', 'Alt+click on inline formula wraps in \\(...\\)');
   // Reuse the native DOM node as a streamed update would. The button must read the new source.
   await native.locator('annotation').evaluate(el => { el.textContent = 'x^3'; });
   await native.hover();
   const nativeButton = native.locator(':scope > .alr-copy-button');
   eq(await nativeButton.count(), 1, 'rescan does not duplicate controls');
   await nativeButton.click();
-  eq(await clipboard(), 'x^3', 'the button reads the current native source');
+  eq(await clipboard(), '\\[x^3\\]', 'the button reads the current native source wrapped in \\[...\\]');
 });
 
 await test('formula button and Alt+click copy with page clipboard writes denied by policy', async () => {
@@ -283,10 +285,10 @@ await test('formula button and Alt+click copy with page clipboard writes denied 
   await formula.hover();
   await formula.getByRole('button', { name: '复制公式 TeX' }).click();
   await formula.locator('.alr-copy-button[data-copy-state="copied"]').waitFor();
-  eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'fallback button real clipboard');
+  eq(await page.evaluate(() => navigator.clipboard.readText()), `\\[${copyTex}\\]`, 'fallback button real clipboard');
   eq(await page.evaluate(() => getSelection().toString()), before, 'selection restored');
   await formula.locator('.alr-copy').click({ modifiers: ['Alt'] });
-  eq(await page.evaluate(() => navigator.clipboard.readText()), copyTex, 'fallback Alt-click real clipboard');
+  eq(await page.evaluate(() => navigator.clipboard.readText()), `\\[${copyTex}\\]`, 'fallback Alt-click real clipboard');
   eq(await page.locator('textarea[aria-hidden="true"]').count(), 0, 'temporary textarea removed');
   await page.screenshot({ path: path.join(outDir, 'clipboard-write-denied.png') });
 });

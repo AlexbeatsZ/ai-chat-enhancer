@@ -5,14 +5,15 @@
  * `.katex` with its TeX - ignoring CSS. With our formulas on the page that clone contains the
  * hidden original KaTeX AND our MathJax node (with its invisible LaTeX helper), so formulas came
  * out two or three times. When a selection touches one of our nodes we build the clipboard
- * content ourselves: each formula exactly once, as $...$ (inline) or $$...$$ (display).
+ * content ourselves: each formula exactly once, as \(...\) (inline) or \[...\] (display).
  * Selections without our nodes are left entirely to the page.
  */
 import { getTexSource, HOST_SELECTOR, isDisplayUnit } from '../dom/katex';
+import { wrapTex } from './clipboard';
 
 const BLOCK = new Set(['P', 'DIV', 'LI', 'UL', 'OL', 'TR', 'TABLE', 'BLOCKQUOTE', 'PRE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SECTION', 'ARTICLE', 'DD', 'DT', 'FIGURE']);
 
-const wrap = (tex: string, display: boolean) => (display ? `\n$$${tex}$$\n` : `$${tex}$`);
+const wrap = (tex: string, display: boolean) => (display ? `\n${wrapTex(tex, true)}\n` : wrapTex(tex, false));
 
 /** True if the range touches any <alr-math>. */
 export function rangeHasOurMath(range: Range): boolean {

@@ -20,7 +20,7 @@ import {
 import { BatchedObserver } from './observer';
 import { handleCopy } from './copy';
 import { mathCopyButton, updateMathSelection } from './mathControls';
-import { copyMathTex } from './clipboard';
+import { copyMathTex, wrapTex } from './clipboard';
 import { LazyQueue } from './lazy';
 
 type Engine = TexEngine<HTMLElement>;
@@ -338,9 +338,9 @@ export class Controller {
     const copy = document.createElement('span');
     copy.className = 'alr-copy';
     copy.setAttribute('aria-hidden', 'true');
-    copy.textContent = display ? `$$${tex}$$` : `$${tex}$`;
+    copy.textContent = wrapTex(tex, display);
     el.appendChild(copy);
-    if (display) el.appendChild(mathCopyButton(() => tex));
+    if (display) el.appendChild(mathCopyButton(() => tex, true));
     return el;
   }
 
@@ -471,9 +471,12 @@ export class Controller {
     const native = ours ? null : (target?.closest?.(HOST_SELECTOR) ?? target?.closest?.('.katex-display, .katex, .katex-error'));
     const tex = ours?.getAttribute('data-alr-tex') ?? (native ? getTexSource(native) : null);
     if (!tex) return;
+    const display = ours ? ours.getAttribute('data-alr-display') === 'block' : isDisplayUnit(native!);
+    const wrapped = wrapTex(tex, display);
+    if (!wrapped) return;
     e.preventDefault();
     e.stopPropagation();
-    copyMathTex(tex).then(
+    copyMathTex(wrapped).then(
       () => flash(ours ?? native!),
       () => undefined,
     );
