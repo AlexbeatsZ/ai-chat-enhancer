@@ -127,6 +127,16 @@ async function settle(page, ms = 1500) {
   }
 }
 
+async function waitForDynamicFonts(page) {
+  await page.evaluate(() => {
+    const source = [...document.querySelectorAll('annotation')].find(el => el.textContent.includes('\\mathfrak{g}'));
+    source?.closest('.katex-display')?.scrollIntoView({ block: 'center' });
+  });
+  await page.waitForFunction(() => [...document.querySelectorAll('alr-math')].some(
+    el => el.dataset.alrTex?.includes('\\mathfrak{g}') && el.querySelector('svg'),
+  ));
+}
+
 const inspect = (page) =>
   page.evaluate(() => ({
     alrTex: [...document.querySelectorAll('alr-math')].map((m) => m.getAttribute('data-alr-tex')),
@@ -161,13 +171,19 @@ console.log(`userscript v${version} (${(script.length / 1024 / 1024).toFixed(2)}
 
 await test('renders like the extension: \\ce, physics, raw $...$, ```latex preview; code and currency untouched', async () => {
   const page = await open();
-  await settle(page);
+  await page.waitForFunction((sources) => sources.every(tex =>
+    [...document.querySelectorAll('alr-math')].some(el => el.dataset.alrTex === tex && el.querySelector('svg'))),
+    ['\\ce{Fe^{3+} + e- -> Fe^{2+}}', '\\ce{A <=> B}', '\\bra{\\psi}\\ket{\\phi}=\\braket{\\psi|\\phi}', 'E=h\\nu']);
+  await waitForDynamicFonts(page);
+  await page.locator('alr-math[data-alr-src="codeblock"] alr-text.alr-line mjx-container').last().waitFor({ state: 'attached' });
   const r = await inspect(page);
   eq(r.runtime, 'userscript', 'runtime marker');
   eq(await page.locator('alr-math[data-alr-display="inline"] .alr-copy-button').count(), 0, 'inline math has no copy button');
-  const displayCount = await page.locator('alr-math[data-alr-display="block"]').count();
-  assert(displayCount > 0, 'display fixtures exist');
-  eq(await page.locator('alr-math[data-alr-display="block"] > .alr-copy-button').count(), displayCount, 'only display formulas own copy buttons');
+  await page.waitForFunction(() => [...document.querySelectorAll('alr-math[data-alr-display="block"]')]
+    .every(el => el.querySelector(':scope > .alr-copy-button')));
+  const displayButtons = await page.locator('alr-math[data-alr-display="block"]').evaluateAll(formulas =>
+    formulas.map(formula => formula.querySelectorAll(':scope > .alr-copy-button').length));
+  assert(displayButtons.length > 0 && displayButtons.every(count => count === 1), 'each rendered display formula owns one copy button');
   for (const t of ['\\ce{Fe^{3+} + e- -> Fe^{2+}}', '\\ce{A <=> B}', '\\bra{\\psi}\\ket{\\phi}=\\braket{\\psi|\\phi}', 'E=h\\nu']) assert(r.alrTex.includes(t), `missing ${t}: ${JSON.stringify(r.alrTex)}`);
   eq(r.codeblockLines, 2, '```latex preview lines');
   eq(r.visibleRed, 0, 'visible red KaTeX');
@@ -181,14 +197,37 @@ await test('renders like the extension: \\ce, physics, raw $...$, ```latex previ
 
 await test('font cache: a reload renders with no network', async () => {
   let page = await open();
+  await waitForDynamicFonts(page);
   await settle(page);
   await page.close();
   page = await open({ clear: false });
+  await waitForDynamicFonts(page);
   await settle(page);
   const r = await inspect(page);
   eq(r.fetches, [], 'font requests after reload');
   assert(r.alrTex.includes('\\ce{A <=> B}'), 'rendered from cache');
   eq(r.missingGlyphs, 0, 'missing glyphs');
+});
+
+await test('one userscript copies prose, a Markdown table and display TeX to the system clipboard', async () => {
+  const page = await open();
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => {
+    const turn = document.querySelector('[data-content-search-unit-key]');
+    const body = document.createElement('div');
+    body.dataset.markdownTextStyle = 'assistant-message';
+    body.innerHTML = '<p>Opening</p><table><tr><th>Name</th><th>Value</th></tr><tr><td>A</td><td><span data-math-source="x">glyph</span></td></tr></table><p>Closing</p>' +
+      '<p><span data-math-display="true" data-math-source="y^2">glyph</span></p>';
+    turn.append(body);
+    const range = document.createRange();
+    range.selectNodeContents(body);
+    const selection = getSelection();
+    selection.removeAllRanges(); selection.addRange(range);
+  });
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+c');
+  eq(await page.evaluate(() => navigator.clipboard.readText()),
+    'Opening\n\n| Name | Value |\n| --- | --- |\n| A | \\(x\\) |\n\nClosing\n\\[y^2\\]',
+    'mixed selection copies one complete table and one source per formula');
 });
 
 await test('formula selection and copy controls preserve full aligned/mhchem TeX', async () => {
@@ -296,6 +335,7 @@ await test('formula button and Alt+click copy with page clipboard writes denied 
 await test('jsDelivr down -> GitHub raw fallback', async () => {
   fontMode = 'jsdelivr-down';
   const page = await open();
+  await waitForDynamicFonts(page);
   await settle(page, 2500);
   const r = await inspect(page);
   assert(r.fetches.some((u) => u.startsWith('https://raw.githubusercontent.com/')), 'fell back to GitHub raw');
@@ -306,6 +346,7 @@ await test('jsDelivr down -> GitHub raw fallback', async () => {
 await test('tampered font data from jsDelivr is rejected (SHA-256) and replaced from GitHub raw', async () => {
   fontMode = 'tampered';
   const page = await open();
+  await waitForDynamicFonts(page);
   await settle(page, 2500);
   const r = await inspect(page);
   assert(r.fetches.some((u) => u.startsWith('https://raw.githubusercontent.com/')), 'used the second source');

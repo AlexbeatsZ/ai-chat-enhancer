@@ -18,7 +18,7 @@ assert.equal(read(''), original, 'scoped build must leave default asset unchange
 const narrow = read('.chatgpt'), scoped = metadata(narrow);
 assert.deepEqual(all.match, matchPatterns());
 assert.deepEqual(scoped.match, ['https://chatgpt.com/*', 'https://chat.openai.com/*']);
-assert.deepEqual(scoped.grant, ['GM_getValue', 'GM_setValue', 'GM_deleteValue', 'GM_listValues', 'GM_addValueChangeListener', 'GM_addStyle', 'GM_registerMenuCommand', 'GM_xmlhttpRequest']);
+assert.deepEqual(scoped.grant, ['GM_getValue', 'GM_setValue', 'GM_deleteValue', 'GM_listValues', 'GM_addValueChangeListener', 'GM_addStyle', 'GM_registerMenuCommand', 'GM_xmlhttpRequest', 'unsafeWindow']);
 assert.deepEqual(scoped.connect, ['cdn.jsdelivr.net', 'raw.githubusercontent.com']);
 assert.deepEqual(scoped['run-at'], ['document-idle']);
 assert.deepEqual(scoped.noframes, ['']);

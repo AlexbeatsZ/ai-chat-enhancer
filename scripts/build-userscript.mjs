@@ -4,6 +4,7 @@
 import { build } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { matchPatterns, SITES } from '../src/sites/sites.ts';
@@ -13,6 +14,18 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.json'), 'utf8'));
 const REPO = 'AlexbeatsZ/chatgpt-advanced-latex-renderer';
 const NAME = 'chatgpt-advanced-latex-renderer';
+// The standalone bridge and this bundle are built from the same published source.
+const COPY_FIX_REF = '68a0fdd22403a9d5c131d27d3ccffa9e19e32b6f';
+const copySource = fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix.js'), 'utf8');
+const copyScript = copySource.replace(/^\/\/ ==UserScript==[\s\S]*?^\/\/ ==\/UserScript==\s*/m, '').trimEnd();
+new vm.Script(copyScript, { filename: 'chatgpt-copy-fix.user.js' });
+const copyBanner = [
+  '// ChatGPT Markdown/table/diagram copy from tampermonkey-scripts (MIT), ' + COPY_FIX_REF,
+  '/*\n' + fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix-LICENSE.txt'), 'utf8').trimEnd() + '\n*/',
+  "if (location.hostname === 'chatgpt.com' || location.hostname.endsWith('.chatgpt.com') || location.hostname === 'chat.openai.com') {",
+  copyScript,
+  '}',
+].join('\n');
 const args = process.argv.slice(2);
 if (args.length && (args.length !== 2 || args[0] !== '--site' || args[1] !== 'chatgpt')) {
   throw new Error('Usage: node scripts/build-userscript.mjs [--site chatgpt]');
@@ -54,6 +67,7 @@ ${matches.map((m) => `// @match        ${m}`).join('\n')}
 // @grant        GM_addStyle
 // @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
+// @grant        unsafeWindow
 // @connect      cdn.jsdelivr.net
 // @connect      raw.githubusercontent.com
 // @run-at       document-idle
@@ -82,7 +96,13 @@ await build({
 const file = path.join(outDir, `${assetName}.user.js`);
 const code = fs.readFileSync(file, 'utf8');
 if (!code.startsWith('// ==UserScript==')) throw new Error('header is not at the top of the userscript');
-if (/\bnew Function\(|\beval\(/.test(code)) throw new Error('userscript contains eval/new Function');
+// The copy module serializes a renderer into offline export text. The formula
+// runtime must still contain no dynamic code execution.
+if (/\bnew Function\(|\beval\(/.test(code)) throw new Error('formula userscript contains eval/new Function');
 if (/chrome\.(runtime|storage|tabs)/.test(code)) throw new Error('userscript references chrome.* extension APIs');
+const metadataEnd = code.indexOf('// ==/UserScript==') + '// ==/UserScript=='.length;
+const combined = code.slice(0, metadataEnd) + '\n' + copyBanner + '\n' + code.slice(metadataEnd);
+new vm.Script(combined, { filename: path.basename(file) });
+fs.writeFileSync(file, combined);
 fs.writeFileSync(path.join(outDir, `${assetName}.meta.js`), header);
 console.log(`built ${path.relative(root, file)} (${(code.length / 1024 / 1024).toFixed(2)} MiB)`);

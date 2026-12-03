@@ -46,3 +46,9 @@ Release 工作流运行上述 profile 构建检查，并同时上传默认与 Ch
 按钮与Alt点击共用content/clipboard.ts：先写navigator.clipboard，拒绝或缺失时转用户激活下的临时textarea与原生copy命令。临时清空DOM选区防止公式copy监听替换当前内容，完成后恢复原焦点、输入选区与DOM选区，清除textarea。失败不显示成功，不增加GM grants，也不要求宿主放宽网页权限。
 
 旧测试先grant clipboard-write，漏掉Shale WebViewer默认拒绝权限的真实路径；新测试用Permissions-Policy明确拒绝该API，实际读回OS剪贴板，并同时加载Copy Fix。脚本继续只在匹配网页执行，通过独立仓库Release和metadata更新URL交付，绝不打包进Shale Markdown渲染器。复用其他项目实现前重新审查本仓库docs/design，不直接复制权限或选区策略。
+
+## 合并 ChatGPT 复制（0.3.8）
+
+两个用户脚本分发范围共享同一份合并代码。在 ChatGPT，内嵌的 Copy Fix 先注册 Markdown 选区复制，随后 Renderer 处理公式显示与公式按钮。选区内的公式写一次，展示与行内分别使用 `\[...\]` 和 `\(...\)`。旧 Copy Fix 与合并版共享网页实例标记，切换完成后可以停用旧条目。
+
+构建读取 `vendor/chatgpt-copy-fix.js`，内容来自发布仓库内已固定的源提交，运行时随脚本一起缓存。DIL 导出用 `unsafeWindow` 读取所属网页组件的 React 属性，因此 Shale 将对原 Renderer 的更新列为待审阅。两种站点范围保留原有身份和更新 URL。合并版的网页范围内运行独立脚本的 SVG 和 DIL 导出逻辑。
