@@ -15,7 +15,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.jso
 const REPO = 'AlexbeatsZ/chatgpt-advanced-latex-renderer';
 const NAME = 'chatgpt-advanced-latex-renderer';
 // The standalone bridge and this bundle are built from the same published source.
-const COPY_FIX_REF = '68a0fdd22403a9d5c131d27d3ccffa9e19e32b6f';
+const COPY_FIX_REF = '160d4b561eeb3681274b0aedf578d21c93e6702a';
 const copySource = fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix.js'), 'utf8');
 const copyScript = copySource.replace(/^\/\/ ==UserScript==[\s\S]*?^\/\/ ==\/UserScript==\s*/m, '').trimEnd();
 new vm.Script(copyScript, { filename: 'chatgpt-copy-fix.user.js' });
