@@ -12,8 +12,11 @@ import { matchPatterns, SITES } from '../src/sites/sites.ts';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.json'), 'utf8'));
-const REPO = 'AlexbeatsZ/chatgpt-advanced-latex-renderer';
-const NAME = 'chatgpt-advanced-latex-renderer';
+const REPO = 'AlexbeatsZ/ai-chat-enhancer';
+const NAME = 'ai-chat-enhancer';
+// name/namespace form the installed script's stable identity. Localized names
+// carry the new product name without creating a second script or losing GM data.
+const IDENTITY_NAMESPACE = 'https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer';
 // The standalone bridge and this bundle are built from the same published source.
 const COPY_FIX_REF = '160d4b561eeb3681274b0aedf578d21c93e6702a';
 const copySource = fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix.js'), 'utf8');
@@ -47,11 +50,12 @@ const matches = chatgptOnly ? matchPatterns(SITES.filter(site => site.id === 'ch
 
 const header = `// ==UserScript==
 // @name         ChatGPT Advanced LaTeX Renderer
-// @name:zh-CN   AI 对话高级 LaTeX 渲染（ChatGPT · Claude · Gemini · DeepSeek 等，MathJax 4 · mhchem · physics）
-// @namespace    https://github.com/${REPO}
+// @name:en      AI Chat Enhancer
+// @name:zh-CN   AI Chat Enhancer
+// @namespace    ${IDENTITY_NAMESPACE}
 // @version      ${pkg.version}
-// @description  Local MathJax 4 rendering for ChatGPT, Claude, Gemini, AI Studio, DeepSeek, Grok, Kimi, Doubao, Qwen and other AI chats: mhchem (\\ce, \\pu), physics, AMS environments and custom macros. Font data is fetched on demand from jsDelivr/GitHub and verified with SHA-256.
-// @description:zh-CN  用 MathJax 4 增强 ChatGPT、Claude、Gemini、AI Studio、DeepSeek、Grok、Kimi、豆包、通义千问、元宝、智谱等 AI 对话网站的 LaTeX 渲染：化学 \\ce、\\pu，physics 宏包，AMS 环境与自定义宏。字体数据按需从 jsDelivr/GitHub 下载并校验 SHA-256。
+// @description  Enhanced formulas for AI chats with MathJax 4, plus ChatGPT Markdown, table and diagram copying.
+// @description:zh-CN  AI 对话公式增强；整合 ChatGPT 正文、公式、表格和交互图形复制。
 // @author       ${REPO.split('/')[0]}
 // @license      MIT
 // @homepageURL  https://github.com/${REPO}

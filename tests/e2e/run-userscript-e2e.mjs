@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const headed = process.argv.includes('--headed');
 const outDir = process.env.ALR_TEST_OUTPUT_DIR || path.join(root, 'test-results');
 fs.mkdirSync(outDir, { recursive: true });
-const script = fs.readFileSync(path.join(root, 'dist-userscript/chatgpt-advanced-latex-renderer.user.js'), 'utf8');
+const script = fs.readFileSync(path.join(root, 'dist-userscript/ai-chat-enhancer.user.js'), 'utf8');
 const version = /@version\s+(\S+)/.exec(script)[1];
 
 const turns = [
@@ -386,7 +386,7 @@ await test('settings panel from the menu: mode switch, disable restores the page
   const page = await open();
   await settle(page);
   const served = await page.evaluate(() => document.getElementById('thread').innerHTML);
-  await page.evaluate(() => window.__menu['⚙ Advanced LaTeX 设置']());
+  await page.evaluate(() => window.__menu['⚙ AI Chat Enhancer 设置']());
   await page.waitForTimeout(500);
   const panel = await page.evaluate(() => {
     const host = document.querySelector('alr-panel-host');
@@ -407,7 +407,7 @@ await test('settings panel from the menu: mode switch, disable restores the page
   const full = await page.evaluate(() => [...document.querySelectorAll('.katex')].filter((k) => k.getClientRects().length).length);
   eq(full, 0, 'no visible KaTeX in full mode');
   // disable via the menu toggle
-  await page.evaluate(() => window.__menu['⏻ 启用 / 关闭 Advanced LaTeX']());
+  await page.evaluate(() => window.__menu['⏻ 启用 / 关闭 AI Chat Enhancer']());
   await page.waitForTimeout(800);
   const after = await page.evaluate(() => document.getElementById('thread').innerHTML);
   eq(after === served || after.replace(/\s+/g, '') === served.replace(/\s+/g, ''), false, 'sanity: served snapshot was taken after rendering');
@@ -430,7 +430,7 @@ await test('Gemini with Trusted Types: renders, settings panel opens, no TT viol
   await settle(page);
   const tex = await page.evaluate(() => [...document.querySelectorAll('alr-math')].map((m) => m.getAttribute('data-alr-tex')).sort());
   eq(tex, ['\\ce{A <=> B}', '\\ce{H2O}'], 'upgraded formulas');
-  await page.evaluate(() => window.__menu['⚙ Advanced LaTeX 设置']());
+  await page.evaluate(() => window.__menu['⚙ AI Chat Enhancer 设置']());
   await page.waitForTimeout(800);
   const panel = await page.evaluate(() => {
     const sr = document.querySelector('alr-panel-host')?.shadowRoot;

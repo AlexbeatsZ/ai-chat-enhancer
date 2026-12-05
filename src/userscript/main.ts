@@ -80,7 +80,7 @@ async function main() {
   const claim = claimPage('userscript');
   if (!claim.ok) {
     console.info(`[ALR] the ${claim.owner} version is already active on this page; the userscript stays idle`);
-    GM_registerMenuCommand('Advanced LaTeX：扩展版已在本页启用，脚本未运行', () => undefined);
+    GM_registerMenuCommand('AI Chat Enhancer：扩展版已在本页启用，脚本未运行', () => undefined);
     return;
   }
   addStyle(contentCss);
@@ -106,8 +106,8 @@ async function main() {
     },
     flavor: `油猴脚本 v${__ALR_VERSION__}`,
   };
-  GM_registerMenuCommand('⚙ Advanced LaTeX 设置', () => openPanel(panelApi));
-  GM_registerMenuCommand('⏻ 启用 / 关闭 Advanced LaTeX', async () => {
+  GM_registerMenuCommand('⚙ AI Chat Enhancer 设置', () => openPanel(panelApi));
+  GM_registerMenuCommand('⏻ 启用 / 关闭 AI Chat Enhancer', async () => {
     const s = await gmStore.load();
     await gmStore.save({ enabled: !s.enabled });
   });

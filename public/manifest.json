@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ChatGPT Advanced LaTeX Renderer",
-  "short_name": "Advanced LaTeX",
-  "version": "0.3.10",
+  "name": "AI Chat Enhancer",
+  "short_name": "AI Chat Enhancer",
+  "version": "0.4.0",
   "description": "Local MathJax 4 LaTeX rendering for ChatGPT, Claude, Gemini, AI Studio, DeepSeek, Grok, Kimi, Doubao, Qwen and more: mhchem (\\ce, \\pu), physics, AMS, custom macros. No data leaves the browser.",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -108,7 +108,7 @@
     }
   ],
   "action": {
-    "default_title": "Advanced LaTeX Renderer",
+    "default_title": "AI Chat Enhancer",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/16.png",

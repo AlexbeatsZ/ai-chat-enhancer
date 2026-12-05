@@ -1,7 +1,7 @@
-# ChatGPT Advanced LaTeX Renderer
+# AI Chat Enhancer
 
-[![CI](https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/AlexbeatsZ/chatgpt-advanced-latex-renderer)](https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/releases)
+[![CI](https://github.com/AlexbeatsZ/ai-chat-enhancer/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexbeatsZ/ai-chat-enhancer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/AlexbeatsZ/ai-chat-enhancer)](https://github.com/AlexbeatsZ/ai-chat-enhancer/releases)
 
 Chrome / Edge（Manifest V3）扩展与油猴脚本：在 ChatGPT、Claude、Gemini 等 AI 对话网站上用**本地打包的 MathJax 4**
 增强 LaTeX 渲染，重点支持 mhchem 化学式（`\ce`、`\pu`）、physics 宏包、AMS 环境和自定义宏。不修改模型生成的内容，不上传任何数据。
@@ -34,8 +34,8 @@ Chrome / Edge（Manifest V3）扩展与油猴脚本：在 ChatGPT、Claude、Gem
 
 ## 安装（开发者模式）
 
-**直接下载**：在 [Releases](https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/releases) 下载
-`chatgpt-advanced-latex-renderer-vX.Y.Z.zip`，解压后按下面第 2～4 步加载解压出的文件夹。
+**直接下载**：在 [Releases](https://github.com/AlexbeatsZ/ai-chat-enhancer/releases) 下载
+`ai-chat-enhancer-vX.Y.Z.zip`，解压后按下面第 2～4 步加载解压出的文件夹。
 
 **从源码构建**：
 
@@ -58,8 +58,8 @@ Chrome / Edge（Manifest V3）扩展与油猴脚本：在 ChatGPT、Claude、Gem
 适合不方便安装扩展的场景（功能与扩展相同，同一套代码）：
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 或 Violentmonkey。Chrome 138+ 的 Tampermonkey 需要在其扩展详情页打开“允许用户脚本”。
-2. 打开 [chatgpt-advanced-latex-renderer.user.js](https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer/releases/latest/download/chatgpt-advanced-latex-renderer.user.js) 并点“安装”。之后会自动检查更新。
-3. 设置：在支持的网站上点油猴图标 → “⚙ Advanced LaTeX 设置”（页内面板，和扩展弹出界面相同）。
+2. 打开 [ai-chat-enhancer.user.js](https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/ai-chat-enhancer.user.js) 并点“安装”。之后会自动检查更新。
+3. 设置：在支持的网站上点油猴图标 → “⚙ AI Chat Enhancer 设置”（页内面板，和扩展弹出界面相同）。
 
 与扩展的区别：脚本（约 1.9 MB，未压缩、可审阅）内置 MathJax 和基础字体；遇到基础字体之外的字形（如
 `\mathfrak`、`\mathscr`、西里尔字母）时，按需从 jsDelivr（失败则 GitHub raw）下载对应字形区段的**纯数据 JSON**，

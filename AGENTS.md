@@ -7,6 +7,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 弹出界面含开关、模式、重新渲染、状态与错误、字号、自定义宏。
 
 ## Current State
+- 2026-12-05 正在迁移到 AI Chat Enhancer / `AlexbeatsZ/ai-chat-enhancer`，版本 0.4.0；GitHub 历史保留。新文件名及地址、稳定安装身份和旧 URL 发布别名见 docs/design/userscript.md。
 - 2026-12-04 v0.3.10已发布（Release469993886/七资产）：公式与整合图形按钮透明继承前景，整合Copy Fix3.5.3-local原生SVG/数学TeX/透明HTML。类型、273单元、双profile构建、CI20扩展及12油猴e2e通过；Mac本机扩展未启动serviceworker的环境失败由CI正式回归补验。Mac Shale0.2.6正式包系统剪贴板/双按钮/混排表格通过，日用经原更新器安装0.3.10并刷新原ChatGPT页；原ID/开关/自动更新/5项GM键保持。其他浏览器安装未代验。
 - 2026-12-03 v0.3.9 已正式发布：展示公式提供“带定界符”和“纯 TeX 源码”两个悬停按钮，原生/增强公式共用，行内无按钮；Alt+单击和正文/选区保留定界符。273 单元、20 扩展、12 油猴 e2e、类型和双范围构建通过。Mac Shale 经原更新器安装 0.3.9 且仅保留整合版；实包双按钮系统剪贴板及真实 ChatGPT 图标显示通过。
 - 2026-12-03 v0.3.8：用户脚本内嵌 ChatGPT Copy Fix，统一公式显示、回复和选区 Markdown、表格和图形复制。多站与 ChatGPT 窄范围产物身份沿用原 Renderer。DIL 导出用 `unsafeWindow` 读所属组件，Shale 的旧脚本更新需要审阅该授权。独立扩展沿用自己的渲染入口。

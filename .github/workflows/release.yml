@@ -51,7 +51,7 @@ jobs:
       - name: Package
         id: pack
         run: |
-          name="chatgpt-advanced-latex-renderer-${GITHUB_REF_NAME}"
+          name="ai-chat-enhancer-${GITHUB_REF_NAME}"
           (cd dist && zip -qr "../${name}.zip" .)
           sha256sum "${name}.zip" > "${name}.zip.sha256"
           echo "name=${name}" >> "$GITHUB_OUTPUT"
@@ -61,13 +61,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           name="${{ steps.pack.outputs.name }}"
-          us=dist-userscript/chatgpt-advanced-latex-renderer
-          (cd dist-userscript && sha256sum chatgpt-advanced-latex-renderer.user.js > chatgpt-advanced-latex-renderer.user.js.sha256)
+          us=dist-userscript/ai-chat-enhancer
+          (cd dist-userscript && sha256sum ai-chat-enhancer.user.js > ai-chat-enhancer.user.js.sha256)
+          for suffix in .user.js .meta.js .chatgpt.user.js .chatgpt.meta.js; do
+            cp "${us}${suffix}" "dist-userscript/chatgpt-advanced-latex-renderer${suffix}"
+          done
           gh release create "$GITHUB_REF_NAME" "${name}.zip" "${name}.zip.sha256" \
             "${us}.user.js" "${us}.meta.js" "${us}.user.js.sha256" \
             "${us}.chatgpt.user.js" "${us}.chatgpt.meta.js" \
+            dist-userscript/chatgpt-advanced-latex-renderer.user.js \
+            dist-userscript/chatgpt-advanced-latex-renderer.meta.js \
+            dist-userscript/chatgpt-advanced-latex-renderer.chatgpt.user.js \
+            dist-userscript/chatgpt-advanced-latex-renderer.chatgpt.meta.js \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
             --notes "扩展：下载 ${name}.zip 并解压，在 chrome://extensions（或 edge://extensions）开启开发者模式，点“加载已解压的扩展程序”选择解压后的文件夹。该 zip 也可直接上传到 Chrome Web Store / Edge Add-ons。
 
-          油猴脚本：已安装 Tampermonkey / Violentmonkey 时，点击 chatgpt-advanced-latex-renderer.user.js 即可安装（之后自动更新）。仅需原 ChatGPT 站点范围时使用 chatgpt-advanced-latex-renderer.chatgpt.user.js；两者共用源码与脚本身份，请按需要选择一个。字体数据按需从 jsDelivr / GitHub 下载并用脚本内置的 SHA-256 校验。"
+          油猴脚本：点击 ai-chat-enhancer.user.js 安装。仅需 ChatGPT 范围时使用 ai-chat-enhancer.chatgpt.user.js。旧文件名仅用于现有安装首次更新，内容与新文件完全相同，更新后自动使用新地址。"

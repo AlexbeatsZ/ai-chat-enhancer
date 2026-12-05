@@ -24,7 +24,7 @@ export interface PanelApi {
 
 export const PANEL_HTML = `
 <header>
-  <h1>Advanced LaTeX</h1>
+  <h1>AI Chat Enhancer</h1>
   <label class="switch" title="全局启用 / 关闭（关闭后恢复原网页显示）"><input type="checkbox" id="enabled" /><span></span></label>
 </header>
 <label class="check site-row" id="site-row" hidden><input type="checkbox" id="siteEnabled" /> 在 <b id="site-name"></b> 上启用</label>
