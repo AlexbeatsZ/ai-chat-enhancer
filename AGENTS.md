@@ -10,7 +10,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 
 - 2026-12-06: 0.5.0 整合 ChatGPT 提问导航，源码 `vendor/conversation-navigator.js`，设计见 `docs/design/conversation-navigation.md`；中性灰、264px细长面板、默认30px右侧收起栏，无导航快捷键。只升级ChatGPT导航，dot/SPA排除，其他站公式/复制不受影响。273单元、21导航DOM、20扩展/12油猴/22导航交互及CI/Release全部通过；v0.5.0和12资产已发布，稳定下载验证0.5.0。旧身份由独立metadata构建profile保持；真实篡改猴更新尚未回读。
 
-- 2026-12-06：0.4.2整合CopyFix3.5.4-local，无SVG控件卡片新增完整程序复制，保留图例size/字面背景及SVG原宽度。273单元、双profile构建及12油猴e2e通过；真实Chrome已复现旧版缺入口与实际晶格HTML图例丢失，0.4.2安装复验待完成。
+- 2026-12-06：0.4.2整合CopyFix3.5.4-local，无SVG控件卡片新增完整程序复制，保留图例size/字面背景及SVG原宽度。273单元、双profile构建及12油猴e2e通过；真实Chrome已复现旧版缺入口与实际晶格HTML图例丢失，0.4.2真实Chrome纯控件复制HTML和离线滑块联动通过（0.10→0.25、6.90→6.75/+2.167，0错误）；Mac Shale通过现有Store更新0.4.2，原ID/开关/自动更新/6项GM保持。Chrome管理器曾回读0.4.2启用，旧0.4.0已不见；未验证旧条目GM迁移，不覆盖并行0.5.0工作。
 
 - 2026-12-05: 0.4.1 使用正式基础 @name 与 canonical 仓库 namespace；用户已明确授权手机和平板删除旧脚本后重装，配置可重置。新版已发布，手机/平板均清理重装并在下载接管恢复、Chrome重启后逐项回读通过。
 - 2026-12-05 AI Chat Enhancer 0.4.0 已发布于 `AlexbeatsZ/ai-chat-enhancer`，GitHub 历史及旧资产 URL 别名保留。Mac Chrome/OMEN/ROG 均已通过官方管理器更新；Windows 独立 Copy Fix 停用。Mac/OMEN Shale 已用现有 UserscriptStore API 在正常停机后迁移，原 ID/开关/GM 值保持，OMEN 旧 Copy Fix 已移除。手机/平板后续已清理重装0.4.1 canonical 身份；桌面此前验收版本为0.4.0，本次未重复桌面更新。新文件名与稳定安装身份见 docs/design/userscript.md。
