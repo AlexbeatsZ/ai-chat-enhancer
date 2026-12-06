@@ -15,7 +15,7 @@ function startMd3Navigator() {
     const gmSet = (key, value) => { try { GM_setValue(key, value); } catch { /* Storage denied: navigation still works. */ } };
     let route = '', records = [], byId = new Map(), bookmarks = new Set(), legacy = [];
     let onlyStars = false, activeId = '', query = '', signature = '';
-    let complete = false, swept = false, busy = false, navigation = 0, scanTimer = 0, scrollFrame = 0;
+    let complete = false, swept = false, busy = false, navigating = false, navigation = 0, scanTimer = 0, scrollFrame = 0;
     let lastScheme = '', visibleRecords = [], lastViewportTop = 0;
     const ephemeral = new WeakMap();
     const ephemeralIds = new Map();
@@ -240,7 +240,9 @@ function startMd3Navigator() {
             const rowOrder = row?.getAttribute('data-index') ?? row?.getAttribute('aria-posinset');
             const y = root.getBoundingClientRect().top - rectTop(scroller) + scroller.scrollTop;
             return { id, root, ...data, order: rowOrder == null ? y : Number(rowOrder), y, scroller, rowOrder };
-        }).filter(r => r.text || r.images || r.files.length);
+        }).filter((r, i, all) => (r.text || r.images || r.files.length) && all.findIndex(other => other.id === r.id) === i);
+        // ChatGPT briefly renders two nodes with one accepted ID while swapping virtual windows;
+        // keep one, or the duplicate would carry a pixel offset where an index is expected.
         // Fully mounted lists are authoritative: edits/deletions/branches replace old entries.
         // Current ChatGPT drops entire windows of turns, sometimes with no empty placeholders.
         const virtual = !!document.querySelector('[data-virtualized-turn]');
@@ -273,7 +275,7 @@ function startMd3Navigator() {
         if (records.length && !host.isConnected) document.body.append(host);
         if (!records.length) host.remove();
         migrateLegacy(); updateTheme(); render(); updateActive();
-        if (!busy) status.textContent = complete ? '当前对话 · 目录已就绪' : '已读取 ' + records.length + ' 条 · 可补全历史';
+        if (!busy && !navigating) status.textContent = complete ? '当前对话 · 目录已就绪' : '已读取 ' + records.length + ' 条 · 可补全历史';
     }
     function scheduleScan() {
         // Fixed deadline, not an ever-reset debounce: streaming cannot starve the refresh.
@@ -328,7 +330,7 @@ function startMd3Navigator() {
     }
     function updateActive() {
         scrollFrame = 0;
-        if (busy) return;
+        if (busy || navigating) return;
         const connected = visibleRecords.filter(r => r.root.isConnected);
         let picked = connected[0];
         for (const r of connected) {
@@ -341,7 +343,25 @@ function startMd3Navigator() {
         const r = records[Math.max(0, Math.min(records.length - 1, i < 0 ? 0 : i + delta))];
         if (r) navigate(r.id);
     }
-    function cancelWork() { navigation++; busy = false; scanLabel.textContent = '补全目录'; status.textContent = '已停止 · 已读取的提问保留'; }
+    function cancelWork() { navigation++; busy = false; navigating = false; releaseAnchor(); scanLabel.textContent = '补全目录'; status.textContent = '已停止 · 已读取的提问保留'; }
+    let anchorHold = null;
+    function holdAnchor(el) {
+        // ChatGPT re-measures virtual turns and compensates scrollTop in JS; the browser's native
+        // scroll anchoring then applies the same shift again and throws a jump off its target.
+        if (anchorHold?.el !== el) {
+            releaseAnchor();
+            anchorHold = { el, prev: el.style.overflowAnchor, timer: 0 };
+            el.style.overflowAnchor = 'none';
+        }
+        clearTimeout(anchorHold.timer);
+    }
+    function releaseAnchor(delay = 0) {
+        const hold = anchorHold;
+        if (!hold) return;
+        clearTimeout(hold.timer);
+        const restore = () => { if (anchorHold === hold) { hold.el.style.overflowAnchor = hold.prev; anchorHold = null; } };
+        if (delay) hold.timer = setTimeout(restore, delay); else restore();
+    }
     async function navigate(id) {
         const epoch = ++navigation, wantedRoute = route; busy = false; scanLabel.textContent = '补全目录';
         // Resolve the current node by identity; never fall back to another prompt with the same index.
@@ -350,29 +370,70 @@ function startMd3Navigator() {
         activeId = id; paintActive();
         let scroller = target.scroller;
         if (!scroller?.isConnected) scroller = visibleRecords[0]?.scroller || document.scrollingElement;
-        if (!target.root.isConnected) {
-            status.textContent = '正在加载这条提问…';
-            setScroll(scroller, target.y - 96);
-            for (let attempt = 0; attempt < 36 && epoch === navigation && route === wantedRoute; attempt++) {
-                await pause(120); scan(); target = byId.get(id);
-                if (!target || target.root.isConnected) break;
-                const mounted = visibleRecords;
-                const first = mounted[0], last = mounted[mounted.length - 1];
-                const direction = first && target.order < first.order ? -1 : last && target.order > last.order ? 1 : 0;
-                if (direction) setScroll(scroller, scroller.scrollTop + direction * scroller.clientHeight * .8);
-            }
-        }
-        if (epoch !== navigation || route !== wantedRoute || isDot()) return;
-        if (!target?.root.isConnected) { status.textContent = '暂未加载到目标，可先补全目录再试'; return; }
+        const live = () => epoch === navigation && route === wantedRoute;
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const y = target.root.getBoundingClientRect().top - rectTop(scroller) + scroller.scrollTop - 96;
-        scroller.scrollTo({ top: y, behavior: reduce ? 'instant' : 'smooth' });
-        if (!reduce && typeof target.root.animate === 'function') target.root.animate([
-            { outline: '2px solid transparent', outlineOffset: '8px' },
-            { outline: '2px solid ' + getComputedStyle(host).getPropertyValue('--primary'), outlineOffset: '8px' },
-            { outline: '2px solid transparent', outlineOffset: '8px' }
-        ], { duration: 1100 });
-        status.textContent = '已定位第 ' + (records.findIndex(r => r.id === id) + 1) + ' 条提问';
+        const offset = () => target.root.getBoundingClientRect().top - rectTop(scroller) - 96;
+        holdAnchor(scroller);
+        const flash = () => {
+            if (!reduce && typeof target.root.animate === 'function') target.root.animate([
+                { outline: '2px solid transparent', outlineOffset: '8px' },
+                { outline: '2px solid ' + getComputedStyle(host).getPropertyValue('--primary'), outlineOffset: '8px' },
+                { outline: '2px solid transparent', outlineOffset: '8px' }
+            ], { duration: 1100 });
+            status.textContent = '已定位第 ' + (records.findIndex(r => r.id === id) + 1) + ' 条提问';
+        };
+        // A short hop inside the mounted window keeps the smooth animation.
+        if (target.root.isConnected && !reduce && Math.abs(offset()) < scroller.clientHeight) {
+            scroller.scrollTo({ top: scroller.scrollTop + offset(), behavior: 'smooth' });
+            releaseAnchor(1500); flash(); return;
+        }
+        // ChatGPT virtualizes by estimated offsets: a jump mounts a window, then re-measures and may
+        // swap in other turns (or, with no placeholders, only prepends at the very top). So: jump,
+        // wait for the list to go quiet, re-resolve the target by ID, and correct until it holds.
+        navigating = true; status.textContent = '正在定位这条提问…';
+        setScroll(scroller, target.root.isConnected ? scroller.scrollTop + offset() : target.y - 96);
+        // Offset right after our own correction: if it is unchanged next time, nothing can move the
+        // target any closer (first/last prompt pinned at an edge), so stop instead of retrying.
+        let settledOffset = target.root.isConnected ? offset() : null;
+        let quiet = false, scale = 1, lastDirection = 0, blind = 0;
+        const deadline = Date.now() + 15000;
+        while (live() && Date.now() < deadline) {
+            quiet = !(await waitForChange(target.root.isConnected ? 160 : 1200));
+            if (!live()) break;
+            scan(); target = byId.get(id);
+            if (!target) break;
+            if (target.root.isConnected) {
+                if (!scroller.isConnected || !scroller.contains(target.root)) { scroller = scrollerFor(target.root); holdAnchor(scroller); }
+                const off = offset();
+                if (Math.abs(off) <= 4 || settledOffset != null && Math.abs(off - settledOffset) <= 1) {
+                    if (quiet) break; // Aligned (or pinned) and the list stopped changing.
+                    continue;
+                }
+                setScroll(scroller, scroller.scrollTop + off); settledOffset = offset();
+                continue;
+            }
+            // Compare positions in the merged directory, never a record's own (pixel) order field.
+            const indexOf = r => records.findIndex(other => other.id === r.id);
+            const goal = indexOf(target);
+            const mounted = visibleRecords.filter(r => r.root.isConnected && indexOf(r) >= 0).sort((a, b) => indexOf(a) - indexOf(b));
+            const first = mounted[0], last = mounted[mounted.length - 1];
+            const direction = first && goal < indexOf(first) ? -1 : last && goal > indexOf(last) ? 1 : 0;
+            if (first?.scroller?.isConnected && first.scroller !== scroller) { scroller = first.scroller; holdAnchor(scroller); }
+            settledOffset = null;
+            if (!direction) { if (++blind > 3) break; setScroll(scroller, target.y - 96); continue; }
+            if (lastDirection && direction !== lastDirection) scale /= 2; // overshot: halve the step
+            lastDirection = direction;
+            const span = mounted.length > 1 ? Math.abs(last.root.getBoundingClientRect().top - first.root.getBoundingClientRect().top) : 0;
+            const perTurn = Math.max(scroller.clientHeight * .6, span / Math.max(1, mounted.length - 1));
+            const turns = direction < 0 ? indexOf(first) - goal : goal - indexOf(last);
+            const distance = Math.min(scroller.scrollHeight, Math.max(scroller.clientHeight * .5, turns * perTurn * scale));
+            setScroll(scroller, scroller.scrollTop + direction * distance);
+        }
+        if (epoch !== navigation) return; // A newer jump owns the anchor hold now.
+        navigating = false; releaseAnchor(live() ? 1500 : 0);
+        if (!live() || isDot()) return;
+        if (!target?.root.isConnected) { status.textContent = '暂未加载到目标，可先补全目录再试'; return; }
+        flash();
     }
     async function collectAll() {
         if (busy || !visibleRecords.length) return;
@@ -432,6 +493,15 @@ function startMd3Navigator() {
         host.style.setProperty('--state', dark ? 'rgba(240,240,240,.07)' : 'rgba(30,30,30,.06)');
         shell.dataset.theme = dark ? 'dark' : 'light'; shell.style.colorScheme = dark ? 'dark' : 'light';
     }
+    const changeWaiters = new Set();
+    function waitForChange(ms) {
+        return new Promise(resolve => {
+            // Resolves true when a relevant DOM change arrives, false when the list stayed quiet.
+            const finish = changed => { clearTimeout(timer); changeWaiters.delete(done); resolve(changed); };
+            const done = () => finish(true);
+            const timer = setTimeout(() => finish(false), ms); changeWaiters.add(done);
+        });
+    }
     const observer = new MutationObserver(mutations => {
         let relevant = false;
         for (const m of mutations) {
@@ -440,7 +510,7 @@ function startMd3Navigator() {
             if (m.type === 'attributes' && (el === document.documentElement || el === document.body)) { updateTheme(); continue; }
             if (el.closest(userSelectors) || m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].some(n => n.nodeType === 1 && (n.matches(userSelectors) || n.querySelector(userSelectors)))) relevant = true;
         }
-        if (relevant) scheduleScan();
+        if (relevant) { scheduleScan(); changeWaiters.forEach(done => done()); }
     });
     observer.observe(document.body, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class','style','hidden','src','alt','data-mode','data-theme','data-color-scheme','data-darkreader-scheme'] });
     observer.observe(document.documentElement, { attributes:true, attributeFilter:['class','style','data-mode','data-theme','data-color-scheme','data-darkreader-scheme'] });
@@ -450,10 +520,10 @@ function startMd3Navigator() {
         // Virtual lists can materialize after scroll without mutating a currently mounted message.
         scheduleScan();
     }, { capture:true, passive:true });
-    const userInterrupted = event => { if (busy && !event.composedPath().includes(host)) cancelWork(); };
+    const userInterrupted = event => { if ((busy || navigating) && !event.composedPath().includes(host)) cancelWork(); };
     document.addEventListener('wheel', userInterrupted, { passive:true });
     document.addEventListener('touchstart', userInterrupted, { passive:true });
-    document.addEventListener('beforeinput', () => { if (busy) cancelWork(); }, true);
+    document.addEventListener('beforeinput', () => { if (busy || navigating) cancelWork(); }, true);
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateTheme);
     window.addEventListener('popstate', scheduleScan);
     setInterval(() => { if (route !== routeKey()) scan(); }, 750);

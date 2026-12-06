@@ -62,8 +62,10 @@ test('posting an image-only message inserts exactly one navigable entry',async t
 test('a replaced message node with identical preview is resolved by identity, never a stale cached element',async t=>{
     const app=setup(t); const node=app.w.document.querySelector('[data-turn-key="q2"]');
     const clone=node.cloneNode(true); node.replaceWith(clone); await sleep(250);
-    app.rows()[1].querySelector('.jump').click(); await sleep(10);
+    // Navigation now waits for the virtual list to go quiet before confirming the position.
+    app.rows()[1].querySelector('.jump').click(); await sleep(400);
     assert.equal(app.rows().length,6); assert.equal(app.ui().querySelector('.status').textContent,'已定位第 2 条提问'); assert.equal(app.scrolls.length,1);
+    assert.equal(app.scrolls[0].el.contains(clone),true);
 });
 test('late images update attachment count without resetting search or stealing focus',async t=>{
     const app=setup(t), input=app.ui().querySelector('input'); app.ui().querySelector('.launcher').click(); input.value='关键'; input.focus(); input.dispatchEvent(new app.w.Event('input'));
