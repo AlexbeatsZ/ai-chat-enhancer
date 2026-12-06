@@ -14,9 +14,8 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.json'), 'utf8'));
 const REPO = 'AlexbeatsZ/ai-chat-enhancer';
 const NAME = 'ai-chat-enhancer';
-// name/namespace form the installed script's stable identity. Localized names
-// carry the new product name without creating a second script or losing GM data.
-const IDENTITY_NAMESPACE = 'https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer';
+// Canonical product identity. ChromeXt migrations remove the previous entry before installing.
+const IDENTITY_NAMESPACE = `https://github.com/${REPO}`;
 // The standalone bridge and this bundle are built from the same published source.
 const COPY_FIX_REF = '160d4b561eeb3681274b0aedf578d21c93e6702a';
 const copySource = fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix.js'), 'utf8');
@@ -49,7 +48,7 @@ if (JSON.stringify(allMatches) !== JSON.stringify(manifest.content_scripts[0].ma
 const matches = chatgptOnly ? matchPatterns(SITES.filter(site => site.id === 'chatgpt')) : allMatches;
 
 const header = `// ==UserScript==
-// @name         ChatGPT Advanced LaTeX Renderer
+// @name         AI Chat Enhancer
 // @name:en      AI Chat Enhancer
 // @name:zh-CN   AI Chat Enhancer
 // @namespace    ${IDENTITY_NAMESPACE}

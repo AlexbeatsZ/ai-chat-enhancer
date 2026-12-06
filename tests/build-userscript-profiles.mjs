@@ -23,8 +23,8 @@ assert.deepEqual(scoped.connect, ['cdn.jsdelivr.net', 'raw.githubusercontent.com
 assert.deepEqual(scoped['run-at'], ['document-idle']);
 assert.deepEqual(scoped.noframes, ['']);
 for (const field of ['name', 'namespace', 'version', 'grant', 'connect', 'run-at', 'noframes']) assert.deepEqual(scoped[field], all[field], field);
-assert.equal(scoped.name[0], 'ChatGPT Advanced LaTeX Renderer', 'installed identity is retained');
-assert.equal(scoped.namespace[0], 'https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer');
+assert.equal(scoped.name[0], 'AI Chat Enhancer', 'canonical base name');
+assert.equal(scoped.namespace[0], 'https://github.com/AlexbeatsZ/ai-chat-enhancer');
 assert.equal(scoped['name:zh-CN'][0], 'AI Chat Enhancer');
 assert.equal(scoped['name:en'][0], 'AI Chat Enhancer');
 assert.equal(scoped.downloadURL[0], 'https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/ai-chat-enhancer.chatgpt.user.js');
