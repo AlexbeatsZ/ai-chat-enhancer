@@ -8,7 +8,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 
 ## Current State
 
-- 2026-12-06: 0.5.0 整合 ChatGPT 提问导航，源码 `vendor/conversation-navigator.js`，设计见 `docs/design/conversation-navigation.md`；中性灰、264px细长面板、默认30px右侧收起栏，无导航快捷键。只升级ChatGPT导航，dot/SPA排除，其他站公式/复制不受影响。21导航DOM回归和22完整整合Chrome交互通过；真实篡改猴更新尚未回读。
+- 2026-12-06: 0.5.0 整合 ChatGPT 提问导航，源码 `vendor/conversation-navigator.js`，设计见 `docs/design/conversation-navigation.md`；中性灰、264px细长面板、默认30px右侧收起栏，无导航快捷键。只升级ChatGPT导航，dot/SPA排除，其他站公式/复制不受影响。273单元、21导航DOM、20扩展/12油猴/22导航交互及CI/Release全部通过；v0.5.0和12资产已发布，稳定下载验证0.5.0。旧身份由独立metadata构建profile保持；真实篡改猴更新尚未回读。
 
 - 2026-12-06：0.4.2整合CopyFix3.5.4-local，无SVG控件卡片新增完整程序复制，保留图例size/字面背景及SVG原宽度。273单元、双profile构建及12油猴e2e通过；真实Chrome已复现旧版缺入口与实际晶格HTML图例丢失，0.4.2安装复验待完成。
 
