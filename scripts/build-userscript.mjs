@@ -17,7 +17,7 @@ const NAME = 'ai-chat-enhancer';
 // Canonical product identity. ChromeXt migrations remove the previous entry before installing.
 const IDENTITY_NAMESPACE = `https://github.com/${REPO}`;
 // The standalone bridge and this bundle are built from the same published source.
-const COPY_FIX_REF = '160d4b561eeb3681274b0aedf578d21c93e6702a';
+const COPY_FIX_REF = '03cdf846e0fe33dddcd81fd93d830c5d8c605ae2';
 const copySource = fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix.js'), 'utf8');
 const copyScript = copySource.replace(/^\/\/ ==UserScript==[\s\S]*?^\/\/ ==\/UserScript==\s*/m, '').trimEnd();
 new vm.Script(copyScript, { filename: 'chatgpt-copy-fix.user.js' });

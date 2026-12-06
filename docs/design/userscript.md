@@ -60,3 +60,7 @@ Release 工作流运行上述 profile 构建检查，并同时上传默认与 Ch
 项目及包名为 `ai-chat-enhancer`，显示名为 AI Chat Enhancer，正式文件为 `ai-chat-enhancer.user.js` 和 `ai-chat-enhancer.chatgpt.user.js`。仓库直接从旧名改名，保留所有历史与字体标签。更新/下载/主页/支持和字体地址均指向新仓库。
 
 2026-12-05 用户随后明确允许手机和平板删除旧脚本后重新安装：从 0.4.1 起，基础 `@name` 为 AI Chat Enhancer，`@namespace` 为新仓库 URL。ChromeXt 需先删旧身份，再从 canonical URL 安装；旧 GM 配置允许重置，避免留下两份并行脚本。桌面管理器更新仍以原条目 UUID 为准。现有 GM 键、授权和匹配范围不变。Release 同时提供旧文件名的逐字相同别名，既有更新 URL 经 GitHub 重定向取得新版本后会保存新的 canonical URL。此处是发布路径迁移，不新增旧配置格式读取。复用其他项目之前仍须重新审阅对应 docs/design。
+
+## 2026-12-06 控件导出0.4.2
+
+内嵌Copy Fix3.5.4-local：无SVG控件的最近卡片提供透明复制入口，原程序按控件tag/序号定位，完整程序/常量/当前值保留。便携运行时保留box size/字面背景和SVG宽度。继续共用双方脚本构建及权限；实际源来自已发布提交，复用前重新审查两个项目docs/design。
