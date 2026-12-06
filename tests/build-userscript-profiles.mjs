@@ -31,5 +31,21 @@ assert.equal(scoped.downloadURL[0], 'https://github.com/AlexbeatsZ/ai-chat-enhan
 assert.equal(scoped.updateURL[0], 'https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/ai-chat-enhancer.chatgpt.meta.js');
 const runtime = code => code.slice(code.indexOf('// ==/UserScript==') + '// ==/UserScript=='.length);
 assert.equal(runtime(narrow), runtime(original), 'both assets must execute identical runtime bytes');
+assert.ok(original.includes(fs.readFileSync('vendor/conversation-navigator.js', 'utf8').trim()), 'navigation is bundled from the maintained source');
+assert.equal((runtime(original).match(/function startMd3Navigator\(/g) || []).length, 1, 'one integrated navigation module');
 assert.equal(fs.readFileSync('dist-userscript/ai-chat-enhancer.chatgpt.meta.js', 'utf8'), narrow.slice(0, narrow.indexOf('// ==/UserScript==') + '// ==/UserScript=='.length) + '\n');
+// These are original identities, rather than renamed copies of the canonical assets.
+for (const suffix of ['', '.chatgpt']) {
+  run(['--identity', 'legacy', ...(suffix ? ['--site', 'chatgpt'] : [])]);
+  const code = fs.readFileSync(`dist-userscript/chatgpt-advanced-latex-renderer${suffix}.user.js`, 'utf8');
+  const legacy = metadata(code);
+  assert.equal(legacy.name[0], 'ChatGPT Advanced LaTeX Renderer');
+  assert.equal(legacy.namespace[0], 'https://github.com/AlexbeatsZ/chatgpt-advanced-latex-renderer');
+  assert.equal(legacy['name:zh-CN'][0], 'AI Chat Enhancer');
+  assert.equal(legacy.updateURL[0], `https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/chatgpt-advanced-latex-renderer${suffix}.meta.js`);
+  assert.equal(legacy.downloadURL[0], `https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/chatgpt-advanced-latex-renderer${suffix}.user.js`);
+  assert.equal(runtime(code), runtime(original), 'original identity has the complete same runtime');
+  for (const field of ['grant', 'connect', 'run-at', 'noframes']) assert.deepEqual(legacy[field], all[field], field);
+}
+assert.equal(read(''), original, 'legacy build does not overwrite canonical asset');
 console.log('Default/scoped metadata, permissions, identity, stable update URLs and identical runtime bytes pass.');

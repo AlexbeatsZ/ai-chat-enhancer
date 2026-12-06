@@ -13,9 +13,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.json'), 'utf8'));
 const REPO = 'AlexbeatsZ/ai-chat-enhancer';
-const NAME = 'ai-chat-enhancer';
-// Canonical product identity. ChromeXt migrations remove the previous entry before installing.
-const IDENTITY_NAMESPACE = `https://github.com/${REPO}`;
+const args = process.argv.slice(2);
+const options = {};
+while (args.length) {
+  const key = args.shift(), value = args.shift();
+  if (!(key === '--site' && value === 'chatgpt' || key === '--identity' && value === 'legacy') || options[key]) {
+    throw new Error('Usage: node scripts/build-userscript.mjs [--site chatgpt] [--identity legacy]');
+  }
+  options[key] = value;
+}
+const legacyIdentity = options['--identity'] === 'legacy';
+const NAME = legacyIdentity ? 'chatgpt-advanced-latex-renderer' : 'ai-chat-enhancer';
+const displayName = legacyIdentity ? 'ChatGPT Advanced LaTeX Renderer' : 'AI Chat Enhancer';
+// Localized labels were already "AI Chat Enhancer" in 0.4.0, but managers also
+// compare the base name and namespace. Keep a real original-identity update asset.
+const IDENTITY_NAMESPACE = `https://github.com/${legacyIdentity ? 'AlexbeatsZ/chatgpt-advanced-latex-renderer' : REPO}`;
 // The standalone bridge and this bundle are built from the same published source.
 const COPY_FIX_REF = '03cdf846e0fe33dddcd81fd93d830c5d8c605ae2';
 const copySource = fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix.js'), 'utf8');
@@ -28,11 +40,17 @@ const copyBanner = [
   copyScript,
   '}',
 ].join('\n');
-const args = process.argv.slice(2);
-if (args.length && (args.length !== 2 || args[0] !== '--site' || args[1] !== 'chatgpt')) {
-  throw new Error('Usage: node scripts/build-userscript.mjs [--site chatgpt]');
-}
-const chatgptOnly = args[1] === 'chatgpt';
+const navigationSource = fs.readFileSync(path.join(root, 'vendor/conversation-navigator.js'), 'utf8').trim();
+new vm.Script(navigationSource, { filename: 'conversation-navigator.js' });
+const navigationBanner = [
+  '// ChatGPT MD3 question navigation, bundled and maintained in AI Chat Enhancer (MIT).',
+  '/*\n' + fs.readFileSync(path.join(root, 'vendor/conversation-navigator-LICENSE.txt'), 'utf8').trimEnd() + '\n*/',
+  '(function () {',
+  navigationSource,
+  'startMd3Navigator();',
+  '})();',
+].join('\n');
+const chatgptOnly = options['--site'] === 'chatgpt';
 const assetName = NAME + (chatgptOnly ? '.chatgpt' : '');
 const outDir = path.join(root, 'dist-userscript');
 const latest = `https://github.com/${REPO}/releases/latest/download`;
@@ -48,13 +66,13 @@ if (JSON.stringify(allMatches) !== JSON.stringify(manifest.content_scripts[0].ma
 const matches = chatgptOnly ? matchPatterns(SITES.filter(site => site.id === 'chatgpt')) : allMatches;
 
 const header = `// ==UserScript==
-// @name         AI Chat Enhancer
+// @name         ${displayName}
 // @name:en      AI Chat Enhancer
 // @name:zh-CN   AI Chat Enhancer
 // @namespace    ${IDENTITY_NAMESPACE}
 // @version      ${pkg.version}
-// @description  Enhanced formulas for AI chats with MathJax 4, plus ChatGPT Markdown, table and diagram copying.
-// @description:zh-CN  AI 对话公式增强；整合 ChatGPT 正文、公式、表格和交互图形复制。
+// @description  Enhanced formulas and copying for AI chats, plus a neutral MD3 question sidebar for ChatGPT (dots excluded).
+// @description:zh-CN  AI 对话公式和复制增强；整合 ChatGPT 灰色 MD3 提问侧栏，支持图片、搜索、书签和收起，不注册导航快捷键，跳过 dot。
 // @author       ${REPO.split('/')[0]}
 // @license      MIT
 // @homepageURL  https://github.com/${REPO}
@@ -88,7 +106,7 @@ await build({
   },
   build: {
     outDir,
-    emptyOutDir: !chatgptOnly,
+    emptyOutDir: !chatgptOnly && !legacyIdentity,
     target: 'es2022',
     minify: false, // readable for review; userscript managers cache the parsed script
     lib: { entry: path.join(root, 'src/userscript/main.ts'), formats: ['iife'], name: 'ALRUserscript', fileName: () => `${assetName}.user.js` },
@@ -104,7 +122,7 @@ if (!code.startsWith('// ==UserScript==')) throw new Error('header is not at the
 if (/\bnew Function\(|\beval\(/.test(code)) throw new Error('formula userscript contains eval/new Function');
 if (/chrome\.(runtime|storage|tabs)/.test(code)) throw new Error('userscript references chrome.* extension APIs');
 const metadataEnd = code.indexOf('// ==/UserScript==') + '// ==/UserScript=='.length;
-const combined = code.slice(0, metadataEnd) + '\n' + copyBanner + '\n' + code.slice(metadataEnd);
+const combined = code.slice(0, metadataEnd) + '\n' + copyBanner + '\n' + navigationBanner + '\n' + code.slice(metadataEnd);
 new vm.Script(combined, { filename: path.basename(file) });
 fs.writeFileSync(file, combined);
 fs.writeFileSync(path.join(outDir, `${assetName}.meta.js`), header);

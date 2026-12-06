@@ -64,3 +64,15 @@ Release 工作流运行上述 profile 构建检查，并同时上传默认与 Ch
 ## 2026-12-06 控件导出0.4.2
 
 内嵌Copy Fix3.5.4-local：无SVG控件的最近卡片提供透明复制入口，原程序按控件tag/序号定位，完整程序/常量/当前值保留。便携运行时保留box size/字面背景和SVG宽度。继续共用双方脚本构建及权限；实际源来自已发布提交，复用前重新审查两个项目docs/design。
+
+
+## 0.5.0 合并 ChatGPT 提问侧栏
+
+用户要求将导航归入 AI Chat Enhancer 统一更新。构建器内嵌 `vendor/conversation-navigator.js`，两个范围产物共享同一运行体，保持 name/namespace、GM权限和最新Release地址。只在ChatGPT普通对话创建灰色MD3细长侧栏，默认折成右侧窄条；不注册导航快捷键。dot仅跳过导航，不给整合产物加全局exclude，避免误停既有公式/复制。实现和复用审查见 `docs/design/conversation-navigation.md`。独立油猴条目的GM书签不跨条目自动读取。
+
+
+## 原位更新身份修复（0.5.0）
+
+v0.4.0的本地化名称是AI Chat Enhancer，但基础name仍是ChatGPT Advanced LaTeX Renderer，namespace是旧仓库。v0.4.1为手机/平板的显式删旧重装改为canonical身份；桌面旧安装直接打开新产物会显示新安装。不能以本地化显示名相同推断更新身份相同。
+
+构建器 `--identity legacy` 生成原 `chatgpt-advanced-latex-renderer[.chatgpt].user.js/.meta.js` 资产，保持旧基础name及namespace，显示标签仍AI Chat Enhancer，更新/下载指向自己的稳定资产。默认 `ai-chat-enhancer` 保持canonical身份。四个运行体相同，不复制文件后伪称身份兼容。Release不再用canonical文件覆盖旧别名。用户已有条目应优先从原条目检查更新，或使用对应身份的产物；不要求删旧重装。

@@ -32,6 +32,8 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+      - name: Conversation navigation regressions
+        run: pnpm test:navigator
 
       - name: Build extension
         run: pnpm build
@@ -50,6 +52,8 @@ jobs:
 
       - name: Userscript e2e (GM_* shim, simulated pages, intercepted font hosts)
         run: pnpm test:userscript
+      - name: Integrated ChatGPT navigation e2e
+        run: pnpm test:navigator:browser
 
       - name: Upload userscript
         uses: actions/upload-artifact@v4

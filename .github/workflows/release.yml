@@ -36,6 +36,7 @@ jobs:
 
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:navigator
       - run: pnpm build
 
       - name: Install Chromium for e2e
@@ -47,6 +48,7 @@ jobs:
       - name: Font data served from this tag matches the hashes compiled into the userscript
         run: git diff --exit-code -- userscript/fonts src/userscript/fontManifest.ts
       - run: pnpm test:userscript
+      - run: pnpm test:navigator:browser
 
       - name: Package
         id: pack
@@ -63,9 +65,6 @@ jobs:
           name="${{ steps.pack.outputs.name }}"
           us=dist-userscript/ai-chat-enhancer
           (cd dist-userscript && sha256sum ai-chat-enhancer.user.js > ai-chat-enhancer.user.js.sha256)
-          for suffix in .user.js .meta.js .chatgpt.user.js .chatgpt.meta.js; do
-            cp "${us}${suffix}" "dist-userscript/chatgpt-advanced-latex-renderer${suffix}"
-          done
           gh release create "$GITHUB_REF_NAME" "${name}.zip" "${name}.zip.sha256" \
             "${us}.user.js" "${us}.meta.js" "${us}.user.js.sha256" \
             "${us}.chatgpt.user.js" "${us}.chatgpt.meta.js" \

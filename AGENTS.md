@@ -8,6 +8,8 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 
 ## Current State
 
+- 2026-12-06: 0.5.0 整合 ChatGPT 提问导航，源码 `vendor/conversation-navigator.js`，设计见 `docs/design/conversation-navigation.md`；中性灰、264px细长面板、默认30px右侧收起栏，无导航快捷键。只升级ChatGPT导航，dot/SPA排除，其他站公式/复制不受影响。21导航DOM回归和22完整整合Chrome交互通过；真实篡改猴更新尚未回读。
+
 - 2026-12-06：0.4.2整合CopyFix3.5.4-local，无SVG控件卡片新增完整程序复制，保留图例size/字面背景及SVG原宽度。273单元、双profile构建及12油猴e2e通过；真实Chrome已复现旧版缺入口与实际晶格HTML图例丢失，0.4.2安装复验待完成。
 
 - 2026-12-05: 0.4.1 使用正式基础 @name 与 canonical 仓库 namespace；用户已明确授权手机和平板删除旧脚本后重装，配置可重置。新版已发布，手机/平板均清理重装并在下载接管恢复、Chrome重启后逐项回读通过。
@@ -46,6 +48,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 - 已完成的历史工作见 `docs/log/`。
 
 ## Build / Run / Test
+- 导航：`pnpm test:navigator`；构建油猴后 `pnpm test:navigator:browser` 验证完整包。`ACN_OUTPUT_DIR` 指定合成预览/截图输出。
 - `pnpm install`；`pnpm build`（vite build + `scripts/check-dist.mjs` 产物检查：无远程导入/eval、预加载依赖为空）。
 - `pnpm test`（Vitest：tests/unit）；`pnpm typecheck`。
 - `pnpm build:userscript && pnpm test:userscript`：生成字形 JSON/清单与脚本，再运行 GM 垫片 e2e。
@@ -58,6 +61,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 - `scripts/probe-chatgpt.mjs`（Playwright 打开 chatgpt.com）会被 Cloudflare 人机验证拦截，不能用于自动化；真实页面验证需用户已登录的 Chrome。
 
 ## Design docs（修改对应模块前必读）
+- [docs/design/conversation-navigation.md](docs/design/conversation-navigation.md)：GPT灰色提问侧栏、收起、图片/虚拟历史、无快捷键和独立导航器迁移。
 - [docs/design/chatgpt-dom.md](docs/design/chatgpt-dom.md)：真实 DOM 观察、源码恢复/失败检测、React 安全的 DOM 修改、原位替换、代码块预览、滚动容器。
 - [docs/design/mathjax-engine.md](docs/design/mathjax-engine.md)：打包与按需加载、mhchem 字体扩展、宏包冲突策略、兼容模式触发条件。
 - [docs/design/sites.md](docs/design/sites.md)：站点清单、选择器退回策略、各网站公式源码标记、CSP/Trusted Types、按网站开关。
