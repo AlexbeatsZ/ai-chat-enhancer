@@ -117,11 +117,10 @@ test('search covers filenames and image-only questions',t=>{
     assert.equal(app.rows().length,1); assert.match(app.texts()[0],/误差/);
     input.value='图片';input.dispatchEvent(new app.w.Event('input'));assert.equal(app.rows().length,3);
 });
-test('legacy numeric bookmarks migrate after a complete index without losing original storage identity',t=>{
-    const old=Date.now()+'|2,3'; const app=setup(t,fixture(),'https://chatgpt.com/c/test',{'acn_chatgpt.com/c/test':old});
-    const value=JSON.parse(app.values.get('acn_md3_bookmarks_chatgpt.com/c/test'));
-    assert.deepEqual(value.ids,['native:q2','native:q3']); assert.match(app.values.get('acn_chatgpt.com/c/test'),/\|2,3$/);
-    app.rows()[0].querySelector('.star').click(); assert.equal(app.rows()[0].querySelector('.star').getAttribute('aria-pressed'),'true');
+test('bookmarks are gone: no star controls and stored bookmark keys are deleted',t=>{
+    const app=setup(t,fixture(),'https://chatgpt.com/c/test',{'acn_chatgpt.com/c/test':Date.now()+'|2,3','acn_md3_bookmarks_chatgpt.com/c/test':'{"ids":["native:q2"]}','font:keep':'1'});
+    assert.equal(app.ui().querySelectorAll('.star,[aria-label="只看书签"]').length,0);
+    assert.deepEqual([...app.values.keys()],['font:keep']);
 });
 test('index-only virtual placeholders retain already discovered user entries',async t=>{
     const app=setup(t); app.w.document.querySelector('#thread').innerHTML='<div data-virtualized-turn style="height:800px"></div>'+user('q7','历史后续'); await sleep(250);

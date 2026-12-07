@@ -48,7 +48,7 @@ async function main() {
         const replaced=await page.locator('[data-accepted-prompt-id="q2"]').evaluate(el=>({top:el.getBoundingClientRect().top,scroller:document.querySelector('#thread').getBoundingClientRect().top}));
         assert.ok(Math.abs(replaced.top-replaced.scroller-96)<3);check('same-content node replacement still navigates');
         const search=page.locator('#acn-md3 input');await search.fill('实验报告.pdf');assert.equal(await rows.count(),1);check('attachment filename search');await search.fill('');
-        await rows.nth(3).locator('.star').click();await page.locator('#acn-md3 .heading [aria-label="只看书签"]').click();assert.equal(await rows.count(),1);check('bookmark filter');await page.locator('#acn-md3 .heading [aria-label="只看书签"]').click();
+        assert.equal(await page.locator('#acn-md3 .star, #acn-md3 [aria-label="只看书签"]').count(),0);check('no bookmark controls');
         const pageScroll=await page.locator('#thread').evaluate(el=>el.scrollTop);await page.locator('#acn-md3 .list').evaluate(el=>el.scrollTop=200);assert.equal(await page.locator('#thread').evaluate(el=>el.scrollTop),pageScroll);check('directory scrolling does not move conversation');
         await page.locator('#thread').evaluate(el=>el.scrollTop=380);await page.waitForTimeout(240);
         if(output){fs.mkdirSync(output,{recursive:true});await page.screenshot({path:path.join(output,'chatgpt-navigator-light.png')});}

@@ -68,7 +68,7 @@ Release 工作流运行上述 profile 构建检查，并同时上传默认与 Ch
 
 ## 0.5.0 合并 ChatGPT 提问侧栏
 
-用户要求将导航归入 AI Chat Enhancer 统一更新。构建器内嵌 `vendor/conversation-navigator.js`，两个范围产物共享同一运行体，保持 name/namespace、GM权限和最新Release地址。只在ChatGPT普通对话创建灰色MD3细长侧栏，默认折成右侧窄条；不注册导航快捷键。dot仅跳过导航，不给整合产物加全局exclude，避免误停既有公式/复制。实现和复用审查见 `docs/design/conversation-navigation.md`。独立油猴条目的GM书签不跨条目自动读取。
+用户要求将导航归入 AI Chat Enhancer 统一更新。构建器内嵌 `vendor/conversation-navigator.js`，两个范围产物共享同一运行体，保持 name/namespace、GM权限和最新Release地址。只在ChatGPT普通对话创建灰色MD3细长侧栏，默认折成右侧窄条；不注册导航快捷键。dot仅跳过导航，不给整合产物加全局exclude，避免误停既有公式/复制。实现和复用审查见 `docs/design/conversation-navigation.md`。导航不使用书签或任何GM存储。
 
 
 ## 原位更新身份修复（0.5.0）

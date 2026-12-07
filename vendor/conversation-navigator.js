@@ -10,11 +10,10 @@ function startMd3Navigator() {
     const userSelectors = '[data-accepted-prompt-id],[data-message-author-role="user"],[data-turn="user"],[data-conversation-role="user"],[data-user-message-bubble]';
     const editor = 'textarea,input,[contenteditable="true"],[contenteditable="plaintext-only"],[role="textbox"],#prompt-textarea,rich-textarea';
     const ignoreText = 'script,style,button,[role="button"],[role="img"],svg,mat-icon,.sr-only,[data-find-omitted],[data-markdown-copy="exclude"]';
-    const ttl = 5 * 86400000;
-    const gmGet = (key, fallback) => { try { return GM_getValue(key, fallback); } catch { return fallback; } };
-    const gmSet = (key, value) => { try { GM_setValue(key, value); } catch { /* Storage denied: navigation still works. */ } };
-    let route = '', records = [], byId = new Map(), bookmarks = new Set(), legacy = [];
-    let onlyStars = false, activeId = '', query = '', signature = '';
+    // Bookmarks were removed (2026-12-07); drop their stored IDs once instead of keeping a reader.
+    try { for (const key of GM_listValues()) if (key.startsWith('acn_')) GM_deleteValue(key); } catch { /* Not granted: nothing to clean. */ }
+    let route = '', records = [], byId = new Map();
+    let activeId = '', query = '', signature = '';
     let complete = false, swept = false, busy = false, navigating = false, navigation = 0, scanTimer = 0, scrollFrame = 0;
     let lastScheme = '', visibleRecords = [], lastViewportTop = 0;
     const ephemeral = new WeakMap();
@@ -24,7 +23,7 @@ function startMd3Navigator() {
     const normalize = s => (s || '').replace(/\s+/g, ' ').trim();
     const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
     function fingerprint(value) {
-        // Only opaque IDs are persisted as bookmarks, never question text or attachment URLs.
+        // In-memory identity for prompts without a native ID; never persisted.
         let a = 2166136261, b = 5381;
         for (let i = 0; i < value.length; i++) { a = Math.imul(a ^ value.charCodeAt(i), 16777619); b = Math.imul(b, 33) ^ value.charCodeAt(i); }
         return (a >>> 0).toString(36) + (b >>> 0).toString(36) + '-' + value.length;
@@ -42,7 +41,6 @@ function startMd3Navigator() {
         search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
         up: '<path d="m6 15 6-6 6 6"/>',
         down: '<path d="m6 9 6 6 6-6"/>',
-        star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
         image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><path d="m21 15-5-5L5 21"/>',
         file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
         scan: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M7 9h10M7 15h10"/>'
@@ -99,21 +97,17 @@ function startMd3Navigator() {
       .list { flex:1; margin:0; padding:0 3px; list-style:none; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent; min-height:0; }
       .row { position:relative; display:flex; align-items:center; border-radius:16px; margin:3px 0; min-height:58px; }
       .row.active { color:var(--on-container); background:var(--container); }
-      .jump { display:flex; align-items:flex-start; text-align:start; gap:8px; width:100%; min-width:0; padding:11px 30px 11px 10px; background:transparent; border-radius:16px; }
+      .jump { display:flex; align-items:flex-start; text-align:start; gap:8px; width:100%; min-width:0; padding:11px 10px; background:transparent; border-radius:16px; }
       .number { font-size:11px; line-height:22px; font-weight:500; font-variant-numeric:tabular-nums; color:var(--muted); min-width:18px; }
       .active .number { color:var(--on-container); } .copy { min-width:0; flex:1; }
       .excerpt { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:13px; line-height:1.65; }
       .attachments { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
       .chip { display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:2px 7px; border-radius:7px; background:var(--state); color:var(--muted); font-size:10px; line-height:16px; }
       .chip svg { width:12px; height:12px; } .chip span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-      .star { position:absolute; right:2px; top:10px; width:28px; height:32px; opacity:0; }
-      .star svg { width:16px; height:16px; } .star[aria-pressed=true] { opacity:1; background:transparent; color:var(--primary); } .star[aria-pressed=true] svg { fill:currentColor; }
-      .row:hover .star,.row:focus-within .star { opacity:1; }
       .empty { padding:32px 14px; text-align:center; color:var(--muted); font-size:13px; }
       .footer { display:flex; align-items:center; gap:6px; padding:10px 8px 0; margin-top:8px; border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent); }
       .status { flex:1; color:var(--muted); font-size:10px; line-height:1.5; } .scan { display:flex; align-items:center; gap:5px; padding:6px 9px; border-radius:12px; background:transparent; color:var(--primary); font-size:11px; flex-shrink:0; } .scan svg { width:15px; height:15px; }
       @keyframes arrive { from { opacity:0; transform:translateX(8px); } to { opacity:1; transform:translateX(0); } }
-      @media (hover:none) { .star { opacity:1; } }
       @media (max-width:640px) { .panel { top:76px; bottom:max(100px,env(safe-area-inset-bottom)); right:8px; width:248px; } .launcher { width:28px; height:160px; gap:11px; } }
       @media (max-height:480px) { .panel { top:12px; bottom:12px; } }
       @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
@@ -125,8 +119,7 @@ function startMd3Navigator() {
     const panel = element('nav', 'panel'); panel.id = 'acn-panel'; panel.setAttribute('aria-label', '我的提问目录'); panel.hidden = true;
     const heading = element('div', 'heading'), title = element('div', 'title');
     title.append(element('h2', '', '我的提问'), element('div', 'eyebrow', 'ChatGPT · 对话导航'));
-    const starFilter = button('只看书签', 'star', () => { onlyStars = !onlyStars; render(true); }); starFilter.setAttribute('aria-pressed', 'false');
-    heading.append(title, starFilter, button('收起到右侧窄栏', 'close', () => setOpen(false)));
+    heading.append(title, button('收起到右侧窄栏', 'close', () => setOpen(false)));
     const searchBox = element('label', 'search'), input = element('input');
     input.type = 'search'; input.placeholder = '搜索提问或附件'; input.setAttribute('aria-label', '搜索提问或附件');
     input.addEventListener('input', () => { query = normalize(input.value).toLocaleLowerCase(); render(true); });
@@ -210,31 +203,10 @@ function startMd3Navigator() {
     }
     function rectTop(scroller) { return scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top; }
     function setScroll(scroller, top) { scroller.scrollTo({ top, behavior: 'instant' }); }
-    function migrateLegacy() {
-        if (!complete || !legacy.length) return;
-        legacy.forEach(n => { if (records[n - 1]) bookmarks.add(records[n - 1].id); });
-        legacy = []; saveBookmarks();
-    }
-    function loadBookmarks() {
-        bookmarks = new Set(); legacy = [];
-        const key = routeKey();
-        try {
-            const saved = JSON.parse(gmGet('acn_md3_bookmarks_' + key, 'null'));
-            if (saved && Date.now() - saved.savedAt < ttl) bookmarks = new Set(saved.ids.filter(x => typeof x === 'string'));
-            const old = String(gmGet('acn_' + key, ''));
-            const [time, indices] = old.split('|');
-            if (!saved && Date.now() - Number(time) < ttl) legacy = (indices || '').split(',').map(Number).filter(n => n > 0);
-        } catch { /* Invalid data must not prevent mounting. */ }
-    }
-    function saveBookmarks() {
-        gmSet('acn_md3_bookmarks_' + routeKey(), JSON.stringify({ savedAt: Date.now(), ids: [...bookmarks] }));
-        // Preserve the old reader's numeric format when the full ordering is known.
-        if (complete) gmSet('acn_' + routeKey(), Date.now() + '|' + records.flatMap((r, i) => bookmarks.has(r.id) ? [i + 1] : []).join(','));
-    }
     function reset() {
         navigation++; busy = false; scanLabel.textContent = '补全目录';
         route = routeKey(); records = []; byId.clear(); complete = false; swept = false; signature = ''; activeId = ''; lastViewportTop = 0;
-        query = ''; input.value = ''; onlyStars = false; setOpen(false, false); loadBookmarks();
+        query = ''; input.value = ''; setOpen(false, false);
     }
     function scan() {
         scanTimer = 0;
@@ -282,7 +254,7 @@ function startMd3Navigator() {
         visibleRecords = current;
         if (records.length && !host.isConnected) document.body.append(host);
         if (!records.length) host.remove();
-        migrateLegacy(); updateTheme(); render(); updateActive();
+        updateTheme(); render(); updateActive();
         if (!busy && !navigating) status.textContent = complete ? '当前对话 · 目录已就绪' : '已读取 ' + records.length + ' 条 · 可补全历史';
     }
     function scheduleScan() {
@@ -295,15 +267,14 @@ function startMd3Navigator() {
         if (focus) { if (value) input.focus({ preventScroll: true }); else launcher.focus({ preventScroll: true }); }
     }
     function render(force = false) {
-        const currentSignature = JSON.stringify([records.map(r => [r.id, r.text, r.images, r.files]), [...bookmarks], query, onlyStars]);
+        const currentSignature = JSON.stringify([records.map(r => [r.id, r.text, r.images, r.files]), query]);
         badge.textContent = records.length;
         if (!force && currentSignature === signature) return;
         signature = currentSignature;
         const oldScroll = list.scrollTop, focused = shadow.activeElement;
         const focusId = focused?.closest('[data-id]')?.dataset.id;
-        const focusStar = focused?.classList.contains('star');
         list.replaceChildren();
-        const filtered = records.filter(r => (!onlyStars || bookmarks.has(r.id)) && normalize(r.text + ' ' + r.files.join(' ') + (r.images ? ' 图片 image' : '')).toLocaleLowerCase().includes(query));
+        const filtered = records.filter(r => normalize(r.text + ' ' + r.files.join(' ') + (r.images ? ' 图片 image' : '')).toLocaleLowerCase().includes(query));
         filtered.forEach(r => {
             const index = records.indexOf(r), row = element('li', 'row'); row.dataset.id = r.id;
             const jump = button('定位第 ' + (index + 1) + ' 条提问：' + (r.text || '附件提问'), null, () => navigate(r.id), 'jump');
@@ -316,18 +287,14 @@ function startMd3Navigator() {
                 r.files.forEach(file => chip('file', file)); copy.append(chips);
             }
             jump.append(element('span', 'number', String(index + 1).padStart(2, '0')), copy);
-            const star = button(bookmarks.has(r.id) ? '取消书签' : '添加书签', 'star', () => {
-                if (bookmarks.has(r.id)) bookmarks.delete(r.id); else bookmarks.add(r.id);
-                saveBookmarks(); render(true);
-            }, 'icon-button star');
-            star.setAttribute('aria-pressed', String(bookmarks.has(r.id))); row.append(jump, star); list.append(row);
+            row.append(jump); list.append(row);
         });
         list.scrollTop = oldScroll;
-        if (focusId) [...list.children].find(row => row.dataset.id === focusId)?.querySelector(focusStar ? '.star' : '.jump')?.focus({ preventScroll: true });
+        if (focusId) [...list.children].find(row => row.dataset.id === focusId)?.querySelector('.jump')?.focus({ preventScroll: true });
         empty.hidden = filtered.length > 0;
-        empty.textContent = query ? '没有找到匹配的提问' : onlyStars ? '点击提问右侧的星标，保存书签' : '发送第一条消息后，这里会显示你的提问';
-        count.textContent = query || onlyStars ? filtered.length + ' / ' + records.length + ' 条提问' : '共 ' + records.length + ' 条提问';
-        starFilter.setAttribute('aria-pressed', String(onlyStars)); paintActive();
+        empty.textContent = query ? '没有找到匹配的提问' : '发送第一条消息后，这里会显示你的提问';
+        count.textContent = query ? filtered.length + ' / ' + records.length + ' 条提问' : '共 ' + records.length + ' 条提问';
+        paintActive();
     }
     function paintActive() {
         [...list.children].forEach(row => {
@@ -480,7 +447,7 @@ function startMd3Navigator() {
             setScroll(scroller, atEnd ? scroller.scrollHeight : scroller.scrollTop + Math.max(120, scroller.clientHeight * .7));
         }
         if (route !== wantedRoute || epoch !== navigation) return;
-        complete = reachedEnd; swept = reachedEnd; busy = false; scanLabel.textContent = '补全目录'; migrateLegacy(); render(true);
+        complete = reachedEnd; swept = reachedEnd; busy = false; scanLabel.textContent = '补全目录'; render(true);
         setScroll(scroller, savedTop); await pause(220); scan();
         const restored = anchor && byId.get(anchor.id);
         if (restored?.root.isConnected) setScroll(scroller, scroller.scrollTop + restored.root.getBoundingClientRect().top - rectTop(scroller) - anchorOffset);

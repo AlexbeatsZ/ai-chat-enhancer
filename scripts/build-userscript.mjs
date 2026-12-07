@@ -72,7 +72,7 @@ const header = `// ==UserScript==
 // @namespace    ${IDENTITY_NAMESPACE}
 // @version      ${pkg.version}
 // @description  Enhanced formulas and copying for AI chats, plus a neutral MD3 question sidebar for ChatGPT (dots excluded).
-// @description:zh-CN  AI 对话公式和复制增强；整合 ChatGPT 灰色 MD3 提问侧栏，支持图片、搜索、书签和收起，不注册导航快捷键，跳过 dot。
+// @description:zh-CN  AI 对话公式和复制增强；整合 ChatGPT 灰色 MD3 提问侧栏，支持图片、搜索和收起，不注册导航快捷键，跳过 dot。
 // @author       ${REPO.split('/')[0]}
 // @license      MIT
 // @homepageURL  https://github.com/${REPO}

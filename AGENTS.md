@@ -8,6 +8,7 @@ TeX（annotation 优先，绝不反推）；流式、长对话、内部导航兼
 
 ## Current State
 
+- 2026-12-07: 0.5.3 按用户要求删除提问侧栏书签（星标/只看书签/GM书签键启动时清除），导航不再用GM存储。
 - 2026-12-07: 0.5.2 修复提问侧栏完全不跳转：ChatGPT 新 `display:contents` turn 包装层被选为根（rect恒0），改为内部提问元素；真实对话识别与跳转已验证，正式包待发布后在 Shale/Chrome 回读。
 - 2026-12-06: 0.5.1 修复提问侧栏跳转慢/落点被ChatGPT虚拟列表甩开：估算跳转+等DOM变化+静止确认，跳转期间临时关闭 `overflow-anchor`（原因见导航设计文档）。真实页注入验证0.34–0.8 s；v0.5.1 CI/Release已通过并发布，日用篡改猴安装版待回读。
 - 2026-12-06: 0.5.0 整合 ChatGPT 提问导航，源码 `vendor/conversation-navigator.js`，设计见 `docs/design/conversation-navigation.md`；中性灰、264px细长面板、默认30px右侧收起栏，无导航快捷键。只升级ChatGPT导航，dot/SPA排除，其他站公式/复制不受影响。273单元、21导航DOM、20扩展/12油猴/22导航交互及CI/Release全部通过；v0.5.0和12资产已发布，稳定下载验证0.5.0。旧身份由独立metadata构建profile保持；真实篡改猴更新尚未回读。

@@ -208,7 +208,7 @@ MIT（见 [LICENSE](LICENSE)）。打包的 MathJax 及字体为 Apache-2.0，�
 
 从0.5.0起无需另装导航脚本：点击右侧“我的提问”窄栏展开目录，点击面板右上角收起。采用适合黑色GPT页面的中性灰MD3样式，面板264px宽并沿页面纵向展开，明暗自适应；不注册导航快捷键。
 
-支持正文/文件名搜索、书签、图片数量和纯图片提问、上一条/下一条，以及长对话“补全目录”。未发送的图文草稿不会进入目录或触发导航滚动；补全时开始输入或手动滚动会停止。GPT dot不显示导航，Gemini/Claude导航暂不更新。若曾安装独立AI Conversation Navigator，请停用旧条目，随后只更新本脚本；不同条目的旧书签不会自动跨存储迁移。
+支持正文/文件名搜索、图片数量和纯图片提问、上一条/下一条，以及长对话“补全目录”。未发送的图文草稿不会进入目录或触发导航滚动；补全时开始输入或手动滚动会停止。GPT dot不显示导航，Gemini/Claude导航暂不更新。若曾安装独立AI Conversation Navigator，请停用旧条目，随后只更新本脚本。
 
 
 已有0.4.0或更早条目：优先在原条目检查更新；直接安装时用Release中的 `chatgpt-advanced-latex-renderer.user.js`（旧身份更新版）。已安装canonical 0.4.1或新安装用 `ai-chat-enhancer.user.js`。两者显示名均AI Chat Enhancer，功能相同；不要同时安装。窄范围安装对应 `.chatgpt.user.js`。
