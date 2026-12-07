@@ -162,7 +162,15 @@ function startMd3Navigator() {
             if (el.matches('[data-conversation-role]')) el = el.parentElement;
             return el.closest('[data-accepted-prompt-id],[data-message-author-role="user"],[data-turn="user"]') || el;
         }).filter(el => !el.closest(editor) && !el.closest('#acn-md3') && !hidden(el));
-        return [...new Set(candidates)].filter(el => !candidates.some(other => other !== el && other.contains(el)));
+        return [...new Set([...new Set(candidates)].filter(el => !candidates.some(other => other !== el && other.contains(el))).map(boxed))];
+    }
+    function boxed(el) {
+        // ChatGPT wraps each turn in a display:contents div (parent of the sr-only "你说" heading).
+        // It has no box, so its rect is always 0 and every jump looked "already aligned".
+        if (getComputedStyle(el).display !== 'contents') return el;
+        const inner = el.querySelector('[data-accepted-prompt-id],[data-message-author-role="user"],[data-turn="user"],[data-user-message-bubble]');
+        if (inner && getComputedStyle(inner).display !== 'contents') return inner;
+        return [...el.querySelectorAll('*')].find(n => getComputedStyle(n).display !== 'contents' && n.getClientRects().length) || el;
     }
     function describe(root) {
         let text = plainText(root.querySelector('[data-markdown-text-tone="user-message"],.whitespace-pre-wrap,.markdown,[data-user-message-bubble]'));
@@ -398,7 +406,9 @@ function startMd3Navigator() {
         let quiet = false, scale = 1, lastDirection = 0, blind = 0;
         const deadline = Date.now() + 15000;
         while (live() && Date.now() < deadline) {
-            quiet = !(await waitForChange(target.root.isConnected ? 160 : 1200));
+            // Unmounted: scrolling through one long answer mutates no prompt, so a long wait per step
+            // would stall; the loop re-checks after a short wait anyway.
+            quiet = !(await waitForChange(target.root.isConnected ? 160 : 350));
             if (!live()) break;
             scan(); target = byId.get(id);
             if (!target) break;
@@ -424,7 +434,10 @@ function startMd3Navigator() {
             if (lastDirection && direction !== lastDirection) scale /= 2; // overshot: halve the step
             lastDirection = direction;
             const span = mounted.length > 1 ? Math.abs(last.root.getBoundingClientRect().top - first.root.getBoundingClientRect().top) : 0;
-            const perTurn = Math.max(scroller.clientHeight * .6, span / Math.max(1, mounted.length - 1));
+            // With a single mounted turn there is no span; long answers make 0.6 screen per turn far
+            // too small, so fall back to the average height per known prompt.
+            const average = mounted.length > 1 ? span / (mounted.length - 1) : scroller.scrollHeight / Math.max(1, records.length);
+            const perTurn = Math.max(scroller.clientHeight * .6, average);
             const turns = direction < 0 ? indexOf(first) - goal : goal - indexOf(last);
             const distance = Math.min(scroller.scrollHeight, Math.max(scroller.clientHeight * .5, turns * perTurn * scale));
             setScroll(scroller, scroller.scrollTop + direction * distance);
