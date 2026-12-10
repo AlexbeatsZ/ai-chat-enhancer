@@ -29,7 +29,7 @@ const displayName = legacyIdentity ? 'ChatGPT Advanced LaTeX Renderer' : 'AI Cha
 // compare the base name and namespace. Keep a real original-identity update asset.
 const IDENTITY_NAMESPACE = `https://github.com/${legacyIdentity ? 'AlexbeatsZ/chatgpt-advanced-latex-renderer' : REPO}`;
 // The standalone bridge and this bundle are built from the same published source.
-const COPY_FIX_REF = '36b7d9d8207d5db1135808e1b2ff51ac6b4dfd6d';
+const COPY_FIX_REF = 'b6695b3a7b917f68a7ebf6854ef1d9c1348a05ca';
 const copySource = fs.readFileSync(path.join(root, 'vendor/chatgpt-copy-fix.js'), 'utf8');
 const copyScript = copySource.replace(/^\/\/ ==UserScript==[\s\S]*?^\/\/ ==\/UserScript==\s*/m, '').trimEnd();
 new vm.Script(copyScript, { filename: 'chatgpt-copy-fix.user.js' });

@@ -80,3 +80,13 @@ Release 工作流运行上述 profile 构建检查，并同时上传默认与 Ch
 v0.4.0的本地化名称是AI Chat Enhancer，但基础name仍是ChatGPT Advanced LaTeX Renderer，namespace是旧仓库。v0.4.1为手机/平板的显式删旧重装改为canonical身份；桌面旧安装直接打开新产物会显示新安装。不能以本地化显示名相同推断更新身份相同。
 
 构建器 `--identity legacy` 生成原 `chatgpt-advanced-latex-renderer[.chatgpt].user.js/.meta.js` 资产，保持旧基础name及namespace，显示标签仍AI Chat Enhancer，更新/下载指向自己的稳定资产。默认 `ai-chat-enhancer` 保持canonical身份。四个运行体相同，不复制文件后伪称身份兼容。Release不再用canonical文件覆盖旧别名。用户已有条目应优先从原条目检查更新，或使用对应身份的产物；不要求删旧重装。
+
+
+## 2026-12-10 纯布局层次图导出0.5.5
+
+固定整合Copy Fix3.5.6-local发布源码。有边框、至少两个内层布局且含图标的DIL最外层
+卡片提供完整导出入口，按卡片自身tag/index恢复；不对整个回复提供新按钮。流式变化
+重算候选并撤去过期内层入口。保留现有SVG/控件、完整程序及离线HTML/js-widget协议。
+四种身份/范围产物的name/namespace/grants、现有导航逻辑均不改变。合成浏览器验证
+不能代替真实管理器安装及实页复制，已有HTML/笔记需重新复制。复用前重新审查双方
+`docs/design`，不能直接复制私有DOM结构和宿主能力假设。
